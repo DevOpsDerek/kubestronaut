@@ -10,6 +10,7 @@ rules:
 YAML
 
 # Edit the static Pod manifest. By hand you would use vi; back it up OUTSIDE the manifests directory.
+# shellcheck disable=SC2016 # the variables are meant to expand on the node
 on_node "$CP_NODE" sh -c '
   f=/etc/kubernetes/manifests/kube-apiserver.yaml
   sed -e "s|^    - kube-apiserver\$|&\n    - --audit-policy-file=/etc/kubernetes/audit/policy.yaml\n    - --audit-log-path=/var/log/kubernetes/audit/audit.log\n    - --audit-log-maxage=7\n    - --audit-log-maxbackup=2|" \

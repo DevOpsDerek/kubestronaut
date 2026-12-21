@@ -11,6 +11,7 @@ resources:
 YAML
 
 # Edit the static Pod manifest. By hand you would use vi; back it up OUTSIDE the manifests directory.
+# shellcheck disable=SC2016 # the variables are meant to expand on the node
 on_node "$CP_NODE" sh -c '
   f=/etc/kubernetes/manifests/kube-apiserver.yaml
   sed -e "s|^    - kube-apiserver\$|&\n    - --encryption-provider-config=/etc/kubernetes/enc/enc.yaml|" \
