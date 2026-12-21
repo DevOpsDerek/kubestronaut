@@ -1,0 +1,17 @@
+# Credentials and machine-local state: never commit these
+.kube/
+.state/
+lab.env
+*.kubeconfig
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+backend_override.tf
+*.tfvars
+crash.log
+
+.DS_Store
+work/

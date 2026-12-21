@@ -1,0 +1,11 @@
+# One controller for both classic Ingress and the Gateway API.
+providers:
+  kubernetesIngress:
+    enabled: true
+  kubernetesGateway:
+    enabled: true
+gateway:
+  listeners:
+    web:
+      namespacePolicy:
+        from: All

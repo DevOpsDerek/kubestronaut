@@ -1,0 +1,7 @@
+# weight|how many tasks|domain|exercises to draw from
+# System hardening (10%) has no exercises yet, so the other domains share its weight.
+20|3|Minimize microservice vulnerabilities|cks-01 cks-04 ckad-05 ckne-08
+20|1|Supply chain security|cks-07
+20|2|Monitoring, logging and runtime security|cks-03 cks-09
+15|2|Cluster setup|cks-02 cks-06 cks-08
+15|2|Cluster hardening|cks-05 cka-01

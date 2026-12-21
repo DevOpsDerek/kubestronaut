@@ -1,0 +1,36 @@
+name: ci
+on:
+  push: { branches: [main] }
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: shellcheck -x lab scripts/*.sh local/kind.sh
+      - run: shellcheck -e SC1091,SC2154,SC2329 exercises/*/*/*.sh
+      - uses: hashicorp/setup-terraform@v4
+      - run: terraform -chdir=aks fmt -check
+      - run: terraform -chdir=aks init -backend=false
+      - run: terraform -chdir=aks validate
+
+  # Builds a real local cluster and runs a few quick exercises. AKS is never touched from CI.
+  local:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install the pinned kind release
+        run: |
+          curl -fsSLo kind https://github.com/kubernetes-sigs/kind/releases/download/v0.33.0/kind-linux-amd64
+          sudo install kind /usr/local/bin/kind
+      - run: ./lab up local
+      - run: ./lab test cka-01 cka-04 ckad-03 cks-02 ckne-03
+      - name: Pods can resolve external names
+        run: >-
+          kubectl --kubeconfig .kube/local.yaml run dns --rm -i --restart=Never
+          --image=registry.k8s.io/e2e-test-images/agnhost:2.53 --command -- nslookup github.com

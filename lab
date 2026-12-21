@@ -1,0 +1,242 @@
+#!/usr/bin/env bash
+# Kubestronaut lab: one CLI for the clusters and the exercises. Run ./lab help.
+# shellcheck disable=SC2329 # commands are called by name, as "cmd_$cmd"
+set -euo pipefail
+# shellcheck source=scripts/lib.sh
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/scripts/lib.sh"
+# shellcheck source=scripts/addons.sh
+source "$ROOT/scripts/addons.sh"
+# shellcheck source=scripts/exercises.sh
+source "$ROOT/scripts/exercises.sh"
+# shellcheck source=scripts/mock.sh
+source "$ROOT/scripts/mock.sh"
+# shellcheck source=scripts/quiz.sh
+source "$ROOT/scripts/quiz.sh"
+
+usage() {
+  cat <<TXT
+Clusters        (target is 'local' or 'aks'; leave it out to use the selected one)
+  ./lab up [target]        create the cluster and select it
+  ./lab down [target]      delete the cluster
+  ./lab stop [target]      pause it (AKS: stops compute charges, not disks or IPs)
+  ./lab start [target]     resume it
+  ./lab plan               show what 'up aks' would create, without creating it
+  ./lab connect            use an AKS cluster that GitHub Actions created
+  ./lab status             show both targets
+  ./lab use <target>       select a target
+  ./lab shell              open a shell with kubectl pointed at the selected cluster
+  ./lab node [name]        open a root shell on a local node (default: control plane)
+  ./lab addon <name>       install one of: $ADDONS
+
+Exercises
+  ./lab list [exam]        list exercises and your progress (cka ckad cks ckne)
+  ./lab begin <id>         set up an exercise and print the task
+  ./lab check <id>         grade your work
+  ./lab solution <id>      print the solution
+  ./lab reset <id>         remove everything the exercise created
+  ./lab quiz <exam> [n]    multiple-choice practice (kcna kcsa); instead of n: missed, exam
+  ./lab mock <exam>        timed mock exam (cka ckad cks ckne); see mock/README.md
+  ./lab test [id...]       self-test: prove each exercise fails before and passes after its solution
+TXT
+}
+
+azure_login() {
+  need az terraform
+  az account show >/dev/null 2>&1 || die "not logged in to Azure. Run: az login"
+  if [[ -z "${ARM_SUBSCRIPTION_ID:-}" ]]; then
+    ARM_SUBSCRIPTION_ID=$(az account show --query id -o tsv)
+  fi
+  export ARM_SUBSCRIPTION_ID TF_VAR_kubernetes_version="$K8S_MINOR"
+  info "Azure subscription: $(az account show --subscription "$ARM_SUBSCRIPTION_ID" --query name -o tsv)"
+}
+# State is local by default. With TF_STATE_ACCOUNT set (see aks/README.md) it lives in Azure
+# Storage, so that this machine and GitHub Actions manage the same cluster.
+tf_init() {
+  local override="$ROOT/aks/backend_override.tf" state="$ROOT/aks/terraform.tfstate"
+  if [[ -n "${TF_STATE_ACCOUNT:-}" ]]; then
+    if [[ ! -f $override && -s $state ]] && jq -e '.resources | length > 0' "$state" >/dev/null; then
+      die "a cluster exists in the local Terraform state. Unset TF_STATE_ACCOUNT and run './lab down aks' first"
+    fi
+    cat >"$override" <<HCL
+terraform {
+  backend "azurerm" {
+    storage_account_name = "$TF_STATE_ACCOUNT"
+    container_name       = "tfstate"
+    key                  = "$CLUSTER.tfstate"
+    use_azuread_auth     = true
+  }
+}
+HCL
+  elif [[ -f $override ]]; then
+    die "this lab was using shared state. Set TF_STATE_ACCOUNT again, or delete aks/backend_override.tf if that cluster is gone"
+  fi
+  tf init -input=false -reconfigure >/dev/null
+}
+tf() { terraform -chdir="$ROOT/aks" "$@"; }
+aks() { az aks "$@" --subscription "$ARM_SUBSCRIPTION_ID" -g "rg-$CLUSTER" -n "$CLUSTER"; }
+has_local() { grep -qx "$CLUSTER" <<<"$(kind get clusters 2>/dev/null)"; }
+
+up_local() {
+  need docker kind
+  docker info >/dev/null 2>&1 || die "Docker is not running"
+  case "$LOCAL_CNI" in cilium | kindnet | none) ;; *) die "LOCAL_CNI must be cilium, kindnet or none" ;; esac
+  if has_local; then
+    info "local cluster already exists"
+    kind export kubeconfig --name "$CLUSTER" --kubeconfig "$KUBECONFIG" 2>/dev/null
+  else
+    local var="KIND_IMAGE_${K8S_MINOR/./_}"
+    [[ -n "${!var:-}" ]] || die "no kind image pinned for Kubernetes $K8S_MINOR; add $var to versions.env"
+    # Overloading Docker makes API servers time out, in this cluster and in any others.
+    local others gib
+    others=$(kind get clusters 2>/dev/null | grep -vx "$CLUSTER" | tr '\n' ' ') || true
+    gib=$(($(docker info --format '{{.MemTotal}}') / 1073741824))
+    if [[ -n "$others" ]]; then info "note: other kind clusters exist and share Docker's ${gib} GiB: $others"; fi
+    if ((gib < 6)); then info "note: Docker has only ${gib} GiB; 8 or more is recommended"; fi
+    bash "$ROOT/local/kind.sh" |
+      kind create cluster --name "$CLUSTER" --image "${!var}" --kubeconfig "$KUBECONFIG" --config -
+  fi
+}
+
+up_aks() {
+  azure_login
+  tf_init
+  tf apply ${LAB_YES:+-auto-approve} # without LAB_YES, Terraform shows the plan and asks first
+  aks_credentials
+}
+aks_credentials() {
+  aks get-credentials --file "$KUBECONFIG" --overwrite-existing
+  chmod 600 "$KUBECONFIG"
+}
+
+cmd_plan() {
+  set_target aks
+  azure_login
+  tf_init
+  tf plan
+}
+
+# Use an AKS cluster that was created elsewhere, for example by GitHub Actions.
+cmd_connect() {
+  set_target aks
+  azure_login
+  aks_credentials
+  echo aks >"$STATE/target"
+  info "connected. Try: ./lab shell"
+}
+
+cmd_up() {
+  need kubectl helm
+  set_target "${1:-${TARGET:-local}}"
+  "up_$TARGET"
+  echo "$TARGET" >"$STATE/target"
+  if [[ $TARGET == local && $LOCAL_CNI == none ]]; then
+    info "cluster is up with no CNI: nodes stay NotReady until you install one."
+    echo "    When it works, install the rest with: ./lab addon core"
+    return
+  fi
+  if [[ $TARGET == aks || $LOCAL_CNI == cilium ]]; then addon_cilium; fi
+  kubectl wait --for=condition=Ready nodes --all --timeout=5m >/dev/null
+  addon_core
+  info "ready. Next: ./lab shell, or ./lab list"
+  if [[ $TARGET == local ]]; then
+    echo "    HTTP and HTTPS: http://localhost:$HTTP_PORT  https://localhost:$HTTPS_PORT"
+  else
+    echo "    This costs money while it exists. When you finish: ./lab down aks"
+  fi
+}
+
+cmd_down() {
+  set_target "${1:-$TARGET}"
+  if [[ $TARGET == local ]]; then
+    kind delete cluster --name "$CLUSTER" --kubeconfig "$KUBECONFIG"
+  else
+    azure_login
+    tf_init
+    tf destroy ${LAB_YES:+-auto-approve} # asks for confirmation unless LAB_YES is set
+    if [[ $(az group exists --subscription "$ARM_SUBSCRIPTION_ID" -n "rg-$CLUSTER") == true ]]; then
+      die "resource group rg-$CLUSTER still exists and may still cost money. Check the Azure portal"
+    fi
+    info "all lab resources are gone from Azure"
+  fi
+  rm -f "$KUBECONFIG" "$STATE/target"
+}
+
+cmd_stop() {
+  set_target "${1:-$TARGET}"
+  if [[ $TARGET == local ]]; then
+    kind get nodes --name "$CLUSTER" | xargs docker stop >/dev/null
+  else
+    azure_login
+    aks stop
+    info "stopped. Disks, public IPs and the load balancer still cost a little; ./lab down aks removes them"
+  fi
+}
+
+cmd_start() {
+  set_target "${1:-$TARGET}"
+  if [[ $TARGET == local ]]; then
+    has_local || die "no local cluster. Run: ./lab up local"
+    kind get nodes --name "$CLUSTER" | sort | xargs docker start >/dev/null
+  else
+    azure_login
+    aks start
+  fi
+  echo "$TARGET" >"$STATE/target"
+  retry 180 kubectl get --raw /readyz >/dev/null 2>&1 || die "the API server did not come back"
+  sleep 10 # let the kubelets report in, so stale Ready conditions are not trusted
+  kubectl wait --for=condition=Ready nodes --all --timeout=5m
+}
+
+cmd_status() {
+  echo "selected target: ${TARGET:-none}"
+  if command -v kind >/dev/null && has_local; then
+    echo "local: $(docker inspect -f '{{.State.Status}}' "$CP_NODE")"
+  else
+    echo "local: not created"
+  fi
+  if command -v az >/dev/null && az account show >/dev/null 2>&1; then
+    ARM_SUBSCRIPTION_ID=${ARM_SUBSCRIPTION_ID:-$(az account show --query id -o tsv)}
+    local power
+    if power=$(aks show --query powerState.code -o tsv 2>&1); then
+      echo "aks:   $power (costs money until ./lab down aks)"
+    elif [[ $power == *NotFound* ]]; then
+      echo "aks:   not created"
+    else
+      echo "aks:   unknown, the Azure query failed: $(tail -1 <<<"$power")"
+    fi
+  else
+    echo "aks:   unknown (not logged in to Azure)"
+  fi
+}
+
+cmd_shell() {
+  require_cluster
+  info "kubectl now points at '$TARGET'. Type exit to leave."
+  exec "${SHELL:-bash}"
+}
+
+cmd_node() {
+  [[ $TARGET == local ]] || die "node shells are only available on the local cluster. On AKS use: kubectl debug node/<name> -it --image=busybox"
+  docker exec -it "${1:-$CP_NODE}" bash
+}
+
+cmd_addon() {
+  require_cluster
+  case " $ADDONS core cilium " in *" ${1:-} "*) "addon_$1" ;; *) die "addon must be one of: $ADDONS" ;; esac
+}
+
+# In a function, so that Bash has read the whole file before running anything: editing or
+# updating this script while a command runs is then harmless.
+main() {
+  cmd=${1:-help}
+  if (($#)); then shift; fi
+  case "$cmd" in
+    up | down | plan | connect | stop | start | status | shell | node | addon | mock) "cmd_$cmd" "$@" ;;
+    use) set_target "${1:-}"; echo "$TARGET" >"$STATE/target"; info "selected $TARGET" ;;
+    begin | check | solution | reset | test) need kubectl; mock_guard "$cmd" "$@"; "ex_$cmd" "$@" ;;
+    list | quiz) "ex_$cmd" "$@" ;;
+    help | -h | --help) usage ;;
+    *) usage; die "unknown command '$cmd'" ;;
+  esac
+}
+main "$@"; exit

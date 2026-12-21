@@ -1,0 +1,16 @@
+# Weekly pull requests for outdated dependencies.
+# The Helm chart, Kubernetes and kind versions in versions.env are not covered: Dependabot cannot
+# read that file. Bump those by hand and run ./lab test.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }
+    groups:
+      actions: { patterns: ["*"] }
+
+  - package-ecosystem: terraform
+    directory: /aks
+    schedule: { interval: weekly }
+    groups:
+      terraform: { patterns: ["*"] }
