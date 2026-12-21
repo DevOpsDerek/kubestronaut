@@ -6,12 +6,12 @@ between them, delete the cluster when you finish, and recreate it with one comma
 
 | Exam | Format | What this repo gives you |
 |---|---|---|
-| [KCNA](https://www.cncf.io/certification/kcna/) | Multiple choice | Quiz, study map |
-| [KCSA](https://www.cncf.io/certification/kcsa/) | Multiple choice | Quiz, study map |
-| [CKAD](https://www.cncf.io/certification/ckad/) | Hands-on | 9 graded exercises, mock exam, study map |
-| [CKA](https://www.cncf.io/certification/cka/) | Hands-on | 11 graded exercises, mock exam, study map |
-| [CKS](https://www.cncf.io/certification/cks/) | Hands-on | 9 graded exercises, mock exam, study map |
-| [CKNE](https://training.linuxfoundation.org/certification/certified-kubernetes-network-engineer-ckne/) | Hands-on | 14 graded exercises, mock exam, study map |
+| [KCNA](https://www.cncf.io/certification/kcna/) | Multiple choice | 500-question quiz with timed exam mode, flashcards, 8 guided walkthroughs, study map |
+| [KCSA](https://www.cncf.io/certification/kcsa/) | Multiple choice | 500-question quiz with timed exam mode, flashcards, 8 guided walkthroughs, study map |
+| [CKAD](https://www.cncf.io/certification/ckad/) | Hands-on | 9 graded exercises, mock exam, 500-question quiz, study map |
+| [CKA](https://www.cncf.io/certification/cka/) | Hands-on | 11 graded exercises, mock exam, 500-question quiz, study map |
+| [CKS](https://www.cncf.io/certification/cks/) | Hands-on | 12 graded exercises, mock exam, 500-question quiz, study map |
+| [CKNE](https://training.linuxfoundation.org/certification/certified-kubernetes-network-engineer-ckne/) | Hands-on | 14 graded exercises, mock exam, 500-question quiz, study map |
 
 > **CKNE becomes a requirement for Kubestronaut status on 15 February 2027**
 > ([Linux Foundation](https://training.linuxfoundation.org/resources/kubestronaut-program/)).
@@ -127,13 +127,26 @@ your own: [exercises/README.md](exercises/README.md).
 Also for `ckad`, `cks` and `ckne`. How it works and what the score does and does not mean:
 [mock/README.md](mock/README.md).
 
-### Quizzes for KCNA and KCSA
+### A daily routine
 
 ```bash
-./lab quiz kcna         # 10 random questions, with an explanation after each
-./lab quiz kcna missed  # only the ones you have got wrong
-./lab quiz kcna exam    # 60 questions in 90 minutes, weighted like the exam, no feedback until the end
+./lab today             # 20 questions on your weak spots, 10 flashcards, then the next walkthrough or exercise
+./lab today kcsa        # switch your focus exam (remembered)
+./lab progress          # trend, weakest domains and a "ready to book" signal for every exam
 ```
+
+### Quizzes, flashcards and walkthroughs
+
+```bash
+./lab quiz kcna         # 10 random questions, with an explanation after each (any of the six exams)
+./lab quiz kcna weak    # the questions you missed, then your weakest domains
+./lab quiz kcna exam    # 60 questions in 90 minutes, weighted like the exam (KCNA and KCSA)
+./lab cards kcna        # spaced-repetition flashcards
+./lab walk kcna         # the next guided walkthrough: see a concept working on the cluster
+```
+
+Details: [quiz/README.md](quiz/README.md), [cards/README.md](cards/README.md) and
+[walkthroughs/README.md](walkthroughs/README.md).
 
 ### Studying alongside courses
 
@@ -208,7 +221,9 @@ aks/                Terraform for AKS
 addons/             cluster components
 exercises/          graded exercises, one folder per exam
 mock/               blueprints for the hands-on mock exams
-quiz/               multiple-choice questions
+quiz/               multiple-choice questions, 500 per exam
+cards/              flashcards
+walkthroughs/       guided tours of concepts on the cluster
 docs/               study plan, common tasks, curriculum map, cheat sheets
 notes/              your notes and course tracker
 scripts/            the code behind ./lab, and the GitHub setup

@@ -43,8 +43,11 @@ This order is a judgement based on how the official curricula overlap, not an of
 1. **Test yourself first.** Run `./lab begin` on each exercise for that exam before the course. Anything you can
    already do in time, skip in the course.
 2. **Watch only what you failed**, at higher speed, and rebuild each demo in `./lab shell`.
-3. **Work through the [priority list](common-tasks.md)** until every item is quick, without notes.
-4. **Run a [mock exam](../mock/README.md)**, such as `./lab mock cka`, and repeat what you miss.
+3. **Work through the [priority list](common-tasks.md)** until every item is quick, without notes. Each day, run
+   `./lab today cka` (or the exam you are on): its quiz drills the flags, paths and concepts you must recall
+   without searching the docs, and it points you to the next unfinished exercise.
+4. **Run a [mock exam](../mock/README.md)**, such as `./lab mock cka`, and repeat what you miss. `./lab progress`
+   says *ready to book* after two mocks in a row of 80% or more.
 5. **Simulator session 1**, about ten days before the exam. Take it seriously, then redo every question you missed.
 6. **Fix those gaps** in the lab, and turn each into an [exercise](../exercises/README.md#adding-your-own).
 7. **Simulator session 2**, two or three days before. Then sit the exam.
@@ -58,13 +61,16 @@ These are multiple choice, 90 minutes, with nothing to look up, so recall matter
 
 1. **Day 1: test yourself.** Run `./lab quiz kcna exam` before studying. The result lists your weakest domains first.
 2. **Study those domains** in your course and the [cheat sheet](cheatsheets/kcna.md). Skip the ones you already know.
-3. **Every day: `./lab quiz kcna missed`.** A question leaves the list once you get it right.
-4. **See it for real.** The [curriculum map](curriculum.md#kcna) lists a few exercises per domain. Running them makes the
-   theory stick, and gives you a head start on CKA.
-5. **Book the exam** when you explain your answers without guessing. Then repeat for KCSA.
+3. **Every day: `./lab today`.** About 20 minutes: a quiz that starts with what you got wrong and your weakest
+   domains, ten flashcards, and the next [walkthrough](../walkthroughs/README.md) to try on the cluster.
+4. **See it for real.** The walkthroughs show each idea working on a cluster in a few commands, which makes the
+   theory stick and gives you a head start on CKA. The [curriculum map](curriculum.md#kcna) lists exercises too.
+5. **Every few days: `./lab quiz kcna exam`**, then `./lab progress kcna`.
+6. **Book the exam** when `./lab progress` says *ready to book* (three exam-mode scores of 85% or more in a row).
+   Then switch focus with `./lab today kcsa` and repeat.
 
-A good score on the quiz is necessary but not sufficient: each has only 60 questions, and you will start to remember
-them. Use your Udemy course's practice tests as the second opinion.
+Each bank has 500 questions, so an exam draws a different 60 every time. Still use your Udemy course's practice
+tests as a second opinion: a different author catches different gaps.
 
 ## Where time gets wasted
 
