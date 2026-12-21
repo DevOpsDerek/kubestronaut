@@ -193,6 +193,11 @@ cmd_start() {
   retry 180 kubectl get --raw /readyz >/dev/null 2>&1 || die "the API server did not come back"
   sleep 10 # let the kubelets report in, so stale Ready conditions are not trusted
   kubectl wait --for=condition=Ready nodes --all --timeout=5m
+  # Nodes report Ready before the system Pods have recovered; wait for those too.
+  info "waiting for the system Pods"
+  kubectl -n kube-system wait --for=condition=Available deployment --all --timeout=5m >/dev/null ||
+    die "system Pods did not recover. See: kubectl get pods -A. If Docker is short of memory, stop other clusters"
+  info "$TARGET is ready"
 }
 
 cmd_status() {

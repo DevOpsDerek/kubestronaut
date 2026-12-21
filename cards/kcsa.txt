@@ -1,0 +1,100 @@
+# front|back   (original flashcards; one fact each)
+The 4Cs, outside in|Cloud, Cluster, Container, Code
+STRIDE|Spoofing, Tampering, Repudiation, Information disclosure, Denial of service, Elevation of privilege
+Pod Security Standards levels|Privileged, Baseline, Restricted
+Pod Security Admission modes|enforce, audit, warn
+Enforce restricted on a namespace|label pod-security.kubernetes.io/enforce=restricted
+Replaced PodSecurityPolicy (removed 1.25)|Pod Security Admission
+Restricted requires|non-root, allowPrivilegeEscalation false, drop ALL capabilities, seccomp RuntimeDefault/Localhost
+Baseline forbids|privileged, host namespaces, hostPath, risky capabilities
+Audit levels, least to most|None, Metadata, Request, RequestResponse
+Audit level for Secrets|Metadata (others would log the values)
+Audit policy matching|First matching rule wins
+API server audit flags|--audit-policy-file, --audit-log-path
+Audit stages|RequestReceived, ResponseStarted, ResponseComplete, Panic
+Can RBAC deny?|No. Rules only add permissions
+Hardened API server authorization modes|Node,RBAC
+Group that bypasses RBAC|system:masters
+Group of all authenticated identities|system:authenticated
+Anonymous requests become|system:anonymous in system:unauthenticated
+RBAC verbs that bypass escalation checks|escalate, bind (and impersonate to act as others)
+Read Secret values via the API|get, list or watch on secrets
+Shell into a Pod needs|create on pods/exec
+Dangerous node subresource|nodes/proxy (reaches the kubelet API)
+Encrypt Secrets at rest flag|kube-apiserver --encryption-provider-config
+Provider that does NOT encrypt|identity
+Best encryption provider|kms (v2): envelope encryption, key outside the cluster
+After enabling encryption|Rewrite all existing Secrets
+kubelet authenticated port|10250
+kubelet read-only port to disable|10255 (readOnlyPort: 0)
+etcd ports|2379 clients, 2380 peers
+API server default port (kubeadm)|6443
+kubelet hardening|anonymous auth off, authorization Webhook, readOnlyPort 0
+Limits kubelets to their own node|Node authorizer + NodeRestriction admission plugin
+Scheduler/controller manager bind address|127.0.0.1
+Profiling flag on control plane|--profiling=false
+Admin kubeconfig on kubeadm control plane|/etc/kubernetes/admin.conf
+Static Pods bypass ...|admission control (written to /etc/kubernetes/manifests)
+Client cert user and groups|CN = user, O = groups
+Revoking a client certificate|Not possible; remove bindings or rotate the CA
+Pod token since 1.24|Projected, short-lived, audience-bound, auto-rotated
+Stop token mounting|automountServiceAccountToken: false
+Create a short-lived SA token|kubectl create token SA
+NetworkPolicy default when no policy selects a Pod|All allowed
+Default deny ingress|podSelector: {} with policyTypes [Ingress] and no rules
+Default-deny egress breaks|DNS, until port 53 to CoreDNS is allowed
+from item with namespaceSelector AND podSelector|Both must match (separate items = OR)
+Namespace name label|kubernetes.io/metadata.name
+Block cloud metadata|Egress ipBlock 0.0.0.0/0 except 169.254.169.254/32
+seccomp|Filters system calls
+AppArmor (since 1.30)|securityContext.appArmorProfile
+SELinux in a Pod|securityContext.seLinuxOptions
+Stop privilege gain via setuid|allowPrivilegeEscalation: false
+Immutable container file system|readOnlyRootFilesystem: true (+ emptyDir for /tmp)
+Sandboxed runtimes|gVisor (runsc), Kata Containers; chosen with RuntimeClass
+Root in container is not root on host|User namespaces: hostUsers: false
+Why mounted Secret files beat env vars|Env vars leak to logs, dumps and child processes
+Dangerous socket to mount|containerd.sock / docker.sock = control of the node
+Forces image pulls every time|AlwaysPullImages admission plugin
+In-process CEL admission rules|ValidatingAdmissionPolicy + Binding
+Policy engines|OPA Gatekeeper (Rego), Kyverno (YAML/CEL)
+Webhook failurePolicy that fails closed|Fail
+Sign and verify images|cosign (Sigstore)
+Sigstore transparency log|Rekor
+Sigstore certificate authority|Fulcio (keyless signing via OIDC)
+SBOM formats|SPDX, CycloneDX
+SLSA|Supply-chain Levels for Software Artifacts: build integrity and provenance
+in-toto|Signed attestations about each supply chain step
+Pin images by ...|Digest
+Image and IaC scanner|Trivy
+Runtime threat detection (syscalls)|Falco
+eBPF runtime enforcement from Cilium|Tetragon
+Registry with scanning and signing (CNCF)|Harbor
+Workload identity standard|SPIFFE (SPIRE implements it)
+Istio mTLS mode that requires TLS|PeerAuthentication STRICT
+CNI encryption between nodes|WireGuard or IPsec
+CIS benchmark checker|kube-bench
+Posture against NSA/MITRE frameworks|Kubescape
+Attacker techniques catalogue|MITRE ATT&CK (and ATT&CK for Containers)
+Kubernetes-specific attack matrix|Microsoft Threat Matrix for Kubernetes
+Container security guide from NIST|SP 800-190
+US agencies' hardening guide|NSA/CISA Kubernetes Hardening Guide
+Payment card standard|PCI DSS
+US health data law|HIPAA
+EU/UK personal data law|GDPR / UK GDPR
+Info security management standard|ISO/IEC 27001
+Risk-scoring threat model|DREAD
+Privacy threat model|LINDDUN
+Vulnerability identifier|CVE
+Vulnerability severity score|CVSS (0-10)
+Weakness types list|CWE
+Preventive vs detective control|Admission policy prevents; audit log detects
+Cloud metadata endpoint|169.254.169.254
+PID exhaustion protection|podPidsLimit on the kubelet
+API server DoS protection|API Priority and Fairness
+Default-on admission plugin for PSS|PodSecurity
+Who can read Secrets of Pods on a node|Root on that node (tmpfs mounts)
+Signs ServiceAccount tokens|API server's service account signing key
+Least privilege|Only the permissions needed, nothing more
+Defence in depth|Several independent layers of controls
+Zero trust|No implicit trust from network location

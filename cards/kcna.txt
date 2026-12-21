@@ -1,0 +1,104 @@
+# front|back   (original flashcards; one fact each)
+The cluster's key-value store|etcd, which only the API server talks to
+The component every client and component talks to|kube-apiserver
+Picks a node for each new Pod|kube-scheduler
+Runs the built-in controllers|kube-controller-manager
+Runs cloud-specific controllers, such as load balancers|cloud-controller-manager
+Node agent that runs a Pod's containers|kubelet
+Programs Service rules on each node|kube-proxy (or an eBPF CNI that replaces it)
+Default cluster DNS server|CoreDNS
+CRI|Container Runtime Interface: kubelet to runtime (containerd, CRI-O)
+CNI|Container Network Interface: gives Pods network interfaces and IPs
+CSI|Container Storage Interface: storage drivers
+OCI|Open Container Initiative: image, runtime and distribution specifications
+Low-level runtime that creates containers|runc (also crun, gVisor's runsc, Kata)
+Removed from Kubernetes in 1.24|dockershim
+Smallest deployable unit|Pod
+Deployment manages ...|ReplicaSets, which manage Pods
+One Pod on every node|DaemonSet
+Stable names and per-replica storage|StatefulSet, with a headless Service and volumeClaimTemplates
+Run to completion|Job (batch/v1)
+Run on a schedule|CronJob (batch/v1)
+Deployment API group/version|apps/v1
+Default Service type|ClusterIP
+Service port range for NodePort|30000-32767
+Service with clusterIP None|Headless Service: DNS returns Pod IPs
+Service that returns a CNAME|ExternalName
+Full DNS name of Service web in namespace shop|web.shop.svc.cluster.local
+Object listing ready Pod addresses for a Service|EndpointSlice
+Taints do ...|Repel Pods that do not tolerate them
+Tolerations do ...|Permit (not force) scheduling onto tainted nodes
+Node affinity does ...|Attracts Pods to nodes with certain labels
+Three taint effects|NoSchedule, PreferNoSchedule, NoExecute
+QoS: requests equal limits in every container|Guaranteed
+QoS: no requests or limits|BestEffort (evicted first)
+QoS: anything in between|Burstable
+CPU over its limit|Throttled
+Memory over its limit|OOMKilled
+Liveness probe fails|Container is restarted
+Readiness probe fails|Pod removed from Service endpoints
+Startup probe|Holds off liveness/readiness until the app has started
+Four probe mechanisms|httpGet, tcpSocket, exec, grpc
+Default Pod restartPolicy|Always
+Pod phases|Pending, Running, Succeeded, Failed, Unknown
+CrashLoopBackOff|Container keeps crashing; kubelet waits longer between restarts
+ImagePullBackOff|Image cannot be pulled; check name, tag, credentials
+Logs of the crashed previous container|kubectl logs POD --previous
+Show fields of a resource|kubectl explain deployment.spec --recursive
+Generate YAML without creating|--dry-run=client -o yaml
+Roll back a Deployment|kubectl rollout undo deployment/NAME
+kubectl run creates a ...|single Pod
+Namespaced read access for a user|Role + RoleBinding
+Cluster-wide access|ClusterRole + ClusterRoleBinding
+Identity for a Pod|ServiceAccount
+Check a permission|kubectl auth can-i VERB RESOURCE [--as=...]
+Non-confidential config|ConfigMap
+Secret values are stored as ...|base64 (an encoding, not encryption)
+Size limit of a ConfigMap or Secret|1 MiB
+Storage request by a Pod|PersistentVolumeClaim
+Dynamic provisioning comes from|StorageClass + CSI provisioner
+ReadWriteOnce|Read-write by one node
+ReadWriteMany|Read-write by many nodes
+ReadWriteOncePod|Read-write by a single Pod
+emptyDir lifetime|Deleted with its Pod
+Reclaim policy that keeps data|Retain
+Taint kubeadm puts on control plane nodes|node-role.kubernetes.io/control-plane:NoSchedule
+Static Pod folder on kubeadm nodes|/etc/kubernetes/manifests
+etcd consensus algorithm|Raft
+etcd members for tolerating 1 failure|3 (5 tolerate 2)
+Kubernetes minor release cadence|About every 4 months; latest 3 minors are supported
+Ingress needs ...|An Ingress controller
+Successor to Ingress with role separation|Gateway API (GatewayClass, Gateway, HTTPRoute)
+NetworkPolicy works at layers|3 and 4; needs a CNI that enforces it
+Pod not selected by any NetworkPolicy|All traffic allowed
+HPA scales ...|Replicas (needs metrics-server and CPU requests)
+VPA changes ...|Pods' CPU and memory requests
+Cluster Autoscaler changes ...|Number of nodes
+Event-driven autoscaler, can scale to zero|KEDA
+Serverless on Kubernetes (CNCF)|Knative
+Three observability signals|Metrics, logs, traces
+Prometheus collects metrics by ...|Pulling (scraping) /metrics over HTTP
+Prometheus query language|PromQL
+Routes Prometheus alerts|Alertmanager
+Vendor-neutral telemetry standard|OpenTelemetry
+CNCF tracing project|Jaeger
+Log collectors (CNCF)|Fluentd and Fluent Bit
+Four golden signals|Latency, traffic, errors, saturation
+SLI / SLO / SLA|Measurement / target / contract
+Error budget|100% minus the SLO: unreliability you may spend
+GitOps source of truth|Git
+CNCF GitOps tools|Argo CD and Flux
+Package manager with charts|Helm
+Template-free YAML patching|Kustomize (kubectl apply -k)
+Small share of traffic to new version first|Canary
+Two environments, switch all at once|Blue/green
+Continuous delivery vs deployment|Delivery: releasable, human approves. Deployment: automatic to prod
+CNCF maturity levels|Sandbox, Incubating, Graduated
+CNCF's parent organisation|The Linux Foundation
+Decides project acceptance and maturity|CNCF Technical Oversight Committee (TOC)
+Groups that own areas of Kubernetes|SIGs (Special Interest Groups)
+Proposal for a Kubernetes feature|KEP (Kubernetes Enhancement Proposal)
+Kubernetes means ...|Helmsman or pilot (Greek); K8s
+Isolation in containers|Linux namespaces (what you see) and cgroups (what you use)
+Image identified exactly by|Digest (sha256:...)
+Default pull policy for :latest|Always

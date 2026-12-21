@@ -68,7 +68,7 @@ cmd_progress() {
 cards_summary() {
   local total
   total=$(grep -vc '^#' "$ROOT/cards/$1.txt")
-  awk -F'|' -v total="$total" 'NR==FNR {b[$2]=$1; next} /^#/ {next} {n[b[$1] ? b[$1] : 0]++}
+  awk -F'|' -v total="$total" 'FILENAME==ARGV[1] {b[$2]=$1; next} /^#/ {next} {n[b[$1] ? b[$1] : 0]++}
     END {printf "%d new, %d learning (box 1-2), %d known (box 3-5) of %d", n[0], n[1]+n[2], n[3]+n[4]+n[5], total}' \
     <(cat "$STATE/cards-$1" 2>/dev/null) "$ROOT/cards/$1.txt"
 }
@@ -91,7 +91,7 @@ ex_cards() {
       $2==f {found=1; $1 = (ok ~ /^[yY]/) ? ($1 < 5 ? $1 + 1 : 5) : 1} {print}
       END {if (!found) print ((ok ~ /^[yY]/) ? 2 : 1), f}' "$box" >"$box.new" && mv "$box.new" "$box"
     if [[ $reply == [yY]* ]]; then known=$((known + 1)); fi
-  done 3< <(awk -F'|' -v seed="$RANDOM$RANDOM" 'BEGIN{srand(seed)} NR==FNR {b[$2]=$1; next} /^#/ {next}
+  done 3< <(awk -F'|' -v seed="$RANDOM$RANDOM" 'BEGIN{srand(seed)} FILENAME==ARGV[1] {b[$2]=$1; next} /^#/ {next}
       {printf "%d%f\t%s\n", (b[$1] ? b[$1] : 1), rand(), $0}' "$box" "$file" | sort -n | cut -f2- | head -n "$n")
   if ((shown)); then printf '\nKnew %s of %s. %s\n' "$known" "$shown" "$(cards_summary "$exam")"; fi
 }
