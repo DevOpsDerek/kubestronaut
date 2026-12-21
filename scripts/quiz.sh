@@ -13,7 +13,7 @@ ex_quiz() {
     *) [[ "$mode" =~ ^[1-9][0-9]*$ ]] || die "the second word must be a number, 'missed' or 'exam'"; n=$mode ;;
   esac
   log=$(mktemp) start=$(date +%s)
-  if ((minutes)); then info "$minutes minutes, no feedback until the end, nothing may be looked up. Enter nothing to skip"; fi
+  if ((minutes)); then info "$minutes minutes, no feedback until the end, nothing may be looked up. pressing Enter skips a question, which counts as wrong"; fi
 
   while IFS= read -r line <&3; do
     IFS='|' read -r domain q _ _ _ _ key why <<<"$line"

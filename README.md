@@ -57,7 +57,7 @@ and CKS test heavily.
 
 | | Local ([kind](https://kind.sigs.k8s.io/)) | AKS |
 |---|---|---|
-| Cost | Free | Roughly $0.20 an hour with the defaults ([details](aks/README.md#cost)) |
+| Cost | Free | Roughly £0.18 an hour in London with the defaults ([details](aks/README.md#cost)) |
 | Exercises | All 43 | 35 |
 | etcd, API server flags, static Pods, kubelet repair | Yes | No, Azure runs the control plane |
 | Real cloud load balancers and disks | No | Yes |

@@ -7,7 +7,7 @@ variable "name" {
 variable "location" {
   description = "Azure region."
   type        = string
-  default     = "eastus2"
+  default     = "uksouth"
 }
 
 variable "kubernetes_version" {

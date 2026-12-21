@@ -24,8 +24,9 @@ Your account needs permission to create resource groups and clusters, for exampl
 
 ## Cost
 
-The two nodes were $0.0832 an hour each in `eastus2` when this was written (December 2026). With the load
-balancer, public IPs and disks, expect **roughly $0.20 an hour**, or about $5 a day if you leave it on. This
+The cluster runs in **UK South** (London) by default. The two nodes were £0.072 an hour each there when this was
+written (December 2026). With the load balancer, public IPs and disks, expect **roughly £0.18 an hour**, or about £4 a
+day if you leave it on. This
 is an estimate; check the [pricing calculator](https://azure.microsoft.com/pricing/calculator/).
 
 - **`./lab down aks` is the only way to stop all charges.** Make it a habit at the end of each session;
@@ -80,7 +81,7 @@ Set these in `lab.env`, or see [variables.tf](variables.tf).
 
 | Setting | Default | Notes |
 |---|---|---|
-| `TF_VAR_location` | `eastus2` | Choose a region near you |
+| `TF_VAR_location` | `uksouth` | London. `ukwest` (Cardiff) is the other UK region |
 | `TF_VAR_node_count` | `2` | |
 | `TF_VAR_vm_size` | `Standard_B2s_v2` | At least 2 vCPU and 4 GiB |
 | `TF_VAR_api_authorized_ip_ranges` | `[]` | Limits who can reach the API server |
@@ -111,12 +112,17 @@ local cluster, as do those for CoreDNS, egress gateways and Multus. `./lab list`
 ## Troubleshooting
 
 **Quota errors.** New subscriptions have low limits. Check with
-`az vm list-usage --location eastus2 -o table`, then choose another size or region, or request more quota.
+`az vm list-usage --location uksouth -o table`, then choose another size or region, or request more quota.
 
 **`MissingSubscriptionRegistration`.** Run `az provider register -n Microsoft.ContainerService` and wait a few
 minutes.
 
 **Nodes stay `NotReady`.** Cilium did not install. Run `./lab up aks` again; it continues where it stopped.
+
+**`SubscriptionDoesNotSupportZone`.** Azure tried an availability zone that your subscription is not enabled for. This
+happened in `eastus2`, which has a fourth zone. Use another region, such as the default `uksouth`. If a failed attempt
+leaves a cluster behind that Terraform does not know about, delete it with
+`az aks delete -g rg-kubestronaut -n kubestronaut`, then run `./lab down aks`.
 
 **The version is not available.** `az aks get-versions --location <region> -o table`, then set `K8S_MINOR`.
 

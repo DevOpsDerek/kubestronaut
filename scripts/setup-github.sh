@@ -5,7 +5,7 @@
 set -euo pipefail
 
 for t in az gh; do command -v "$t" >/dev/null || { echo "error: '$t' is not installed" >&2; exit 1; }; done
-LOCATION=${LOCATION:-eastus2}
+LOCATION=${LOCATION:-uksouth}
 RG=rg-kubestronaut-ci
 IDENTITY=kubestronaut-github
 
