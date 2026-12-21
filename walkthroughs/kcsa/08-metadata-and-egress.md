@@ -28,13 +28,17 @@ spec:
   policyTypes: [Egress]
   egress:
   - to: [{ ipBlock: { cidr: 0.0.0.0/0, except: [169.254.169.254/32] } }]
+  - to: [{ namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: kube-system } }, podSelector: { matchLabels: { k8s-app: kube-dns } } }]
+    ports: [{ port: 53, protocol: UDP }, { port: 53, protocol: TCP }]
 YAML
 kubectl -n walk exec probe -- curl -s -m 3 -H Metadata:true \
   'http://169.254.169.254/metadata/instance?api-version=2021-02-01' || echo "blocked"
 kubectl -n walk exec probe -- curl -sI -m 5 https://example.com | head -n 1
 ```
 
-The second request works because DNS and the internet are allowed by the `0.0.0.0/0` rule.
+The second request works because of both rules. `0.0.0.0/0` allows the internet, but many CNIs, Cilium included, do
+not apply `ipBlock` rules to Pods inside the cluster. So DNS to CoreDNS needs its own rule, selected by labels. Try
+deleting the second rule and the request fails at the name lookup.
 
 Check yourself:
 
