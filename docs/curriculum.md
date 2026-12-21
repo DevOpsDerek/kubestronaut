@@ -77,11 +77,11 @@ An exercise that covers several exams is worth doing for each of them.
 | **Cluster hardening (15%)** | RBAC and ServiceAccounts | `cka-01`, `cks-05` |
 | | Restrict access to the API | Try it on AKS: `TF_VAR_api_authorized_ip_ranges` |
 | | Upgrade Kubernetes | **Not covered** (needs kubeadm on virtual machines) |
-| **System hardening (10%)** | Minimize the host; least privilege; limit network access | **Not covered** (needs real Linux hosts) |
-| | AppArmor and seccomp | `cks-01` for seccomp. AppArmor: **not covered**, it depends on the host kernel |
+| **System hardening (10%)** | Minimize the host; least privilege; limit network access | `cks-11` (kubelet settings on a node). Try it: `./lab node`, then `ss -tlnp` and `systemctl list-units --type=service` to see what a node runs |
+| | AppArmor and seccomp | `cks-10` (a custom seccomp profile), `cks-01` (RuntimeDefault). AppArmor: **not covered locally**, because Docker Desktop's kernel has no AppArmor; on AKS nodes, `cat /sys/module/apparmor/parameters/enabled` prints Y |
 | **Minimize microservice vulnerabilities (20%)** | Pod Security Standards | `cks-01` |
 | | Manage Secrets | `cks-04` |
-| | Isolation and sandboxed containers | **Not covered**: read about RuntimeClass and gVisor |
+| | Isolation and sandboxed containers | `cks-12` (RuntimeClass with scheduling). gVisor itself is not installed, so the lab uses the `runc` handler |
 | | Pod-to-pod encryption | `ckne-08`, `ckne-10` |
 | **Supply chain security (20%)** | Small base images | Try it: rebuild an image from a distroless base and compare scans |
 | | SBOMs and the supply chain | Try it: `trivy image --format cyclonedx <image>` with the [Trivy CLI](https://trivy.dev) |
