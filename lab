@@ -12,6 +12,8 @@ source "$ROOT/scripts/exercises.sh"
 source "$ROOT/scripts/mock.sh"
 # shellcheck source=scripts/quiz.sh
 source "$ROOT/scripts/quiz.sh"
+# shellcheck source=scripts/study.sh
+source "$ROOT/scripts/study.sh"
 
 usage() {
   cat <<TXT
@@ -34,9 +36,15 @@ Exercises
   ./lab check <id>         grade your work
   ./lab solution <id>      print the solution
   ./lab reset <id>         remove everything the exercise created
-  ./lab quiz <exam> [n]    multiple-choice practice (kcna kcsa); instead of n: missed, exam
   ./lab mock <exam>        timed mock exam (cka ckad cks ckne); see mock/README.md
   ./lab test [id...]       self-test: prove each exercise fails before and passes after its solution
+
+Study           (exam is kcna kcsa cka ckad cks or ckne)
+  ./lab today [exam]       daily session: weak-spot questions, flashcards, what to do next, progress
+  ./lab quiz <exam> [n]    multiple-choice practice; instead of n: weak [n], missed, exam (kcna kcsa)
+  ./lab cards <exam> [n]   flashcards (kcna kcsa); the ones you miss come back first
+  ./lab walk <exam> [list|n]  guided look at a real cluster (kcna kcsa)
+  ./lab progress [exam]    scores over time, weakest domains, and whether you are ready to book
 TXT
 }
 
@@ -234,7 +242,8 @@ main() {
     up | down | plan | connect | stop | start | status | shell | node | addon | mock) "cmd_$cmd" "$@" ;;
     use) set_target "${1:-}"; echo "$TARGET" >"$STATE/target"; info "selected $TARGET" ;;
     begin | check | solution | reset | test) need kubectl; mock_guard "$cmd" "$@"; "ex_$cmd" "$@" ;;
-    list | quiz) "ex_$cmd" "$@" ;;
+    list | quiz | cards | walk) "ex_$cmd" "$@" ;;
+    progress | today) "cmd_$cmd" "$@" ;;
     help | -h | --help) usage ;;
     *) usage; die "unknown command '$cmd'" ;;
   esac

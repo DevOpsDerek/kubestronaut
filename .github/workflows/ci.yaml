@@ -13,6 +13,7 @@ jobs:
       - uses: actions/checkout@v7
       - run: shellcheck -x lab scripts/*.sh local/kind.sh
       - run: shellcheck -e SC1091,SC2154,SC2329 exercises/*/*/*.sh
+      - run: scripts/validate-content.sh
       - uses: hashicorp/setup-terraform@v4
       - run: terraform -chdir=aks fmt -check
       - run: terraform -chdir=aks init -backend=false
