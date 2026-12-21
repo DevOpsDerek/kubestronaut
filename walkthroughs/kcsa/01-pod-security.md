@@ -37,6 +37,7 @@ spec:
       capabilities: { drop: [ALL] }
       readOnlyRootFilesystem: true
 YAML
+kubectl -n walk wait --for=condition=Ready pod/tight --timeout=2m
 kubectl -n walk exec tight -- id
 kubectl -n walk exec tight -- touch /x         # read-only file system
 ```

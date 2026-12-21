@@ -40,6 +40,7 @@ spec:
   - { name: data, persistentVolumeClaim: { claimName: data } }
   - { name: secret, secret: { secretName: db } }
 YAML
+kubectl -n walk wait --for=condition=Ready pod/app --timeout=2m
 kubectl -n walk get pvc,pv
 kubectl -n walk exec app -- cat /data/hello
 ```

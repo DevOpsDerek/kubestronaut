@@ -6,6 +6,7 @@ Exam domain: Container Orchestration (networking, service discovery).
 kubectl create namespace walk
 kubectl -n walk create deployment web --image=nginx:1.27 --replicas=2
 kubectl -n walk expose deployment web --port=80
+kubectl -n walk rollout status deployment/web
 kubectl -n walk get svc web
 kubectl -n walk get endpointslices -l kubernetes.io/service-name=web -o wide
 kubectl -n walk get pods -o wide

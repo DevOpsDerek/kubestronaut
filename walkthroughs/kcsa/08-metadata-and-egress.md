@@ -8,7 +8,7 @@ not answer, but the policy works the same way.
 ```bash
 kubectl create namespace walk
 kubectl -n walk run probe --image=curlimages/curl:8.11.1 -- sleep 3600
-kubectl -n walk wait --for=condition=Ready pod/probe
+kubectl -n walk wait --for=condition=Ready pod/probe --timeout=2m
 kubectl -n walk exec probe -- curl -s -m 3 -H Metadata:true \
   'http://169.254.169.254/metadata/instance?api-version=2021-02-01' | head -c 300; echo
 ```

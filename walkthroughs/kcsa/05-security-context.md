@@ -20,7 +20,7 @@ spec:
     command: [sleep, "3600"]
     securityContext: { allowPrivilegeEscalation: false, capabilities: { drop: [ALL] }, readOnlyRootFilesystem: true }
 YAML
-kubectl -n walk wait --for=condition=Ready pod/default pod/locked
+kubectl -n walk wait --for=condition=Ready pod/default pod/locked --timeout=2m
 ```
 
 Compare the two:

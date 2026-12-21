@@ -5,7 +5,7 @@ Exam domain: Kubernetes Threat Model (privilege escalation), Security Fundamenta
 ```bash
 kubectl get clusterrolebindings -o wide | grep -E 'cluster-admin|system:masters'
 kubectl auth can-i --list --as=system:serviceaccount:default:default | head
-kubectl auth can-i create pods --as=system:anonymous
+kubectl get clusterrolebindings,rolebindings -A -o wide | grep -E 'system:(anonymous|unauthenticated)'
 ```
 
 Create a role that looks harmless but is not:

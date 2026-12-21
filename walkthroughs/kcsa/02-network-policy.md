@@ -8,8 +8,9 @@ Both clusters in this lab run Cilium, which enforces NetworkPolicies.
 kubectl create namespace walk
 kubectl -n walk create deployment web --image=nginx:1.27
 kubectl -n walk expose deployment web --port=80
+kubectl -n walk rollout status deployment/web
 kubectl -n walk run client --image=busybox:1.37 -- sleep 3600
-kubectl -n walk wait --for=condition=Ready pod/client
+kubectl -n walk wait --for=condition=Ready pod/client --timeout=2m
 kubectl -n walk exec client -- wget -qO- -T 3 http://web | head -n 1      # works: no policy yet
 ```
 

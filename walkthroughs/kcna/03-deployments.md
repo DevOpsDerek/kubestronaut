@@ -5,6 +5,7 @@ Exam domain: Kubernetes Fundamentals, Cloud Native Application Delivery.
 ```bash
 kubectl create namespace walk
 kubectl -n walk create deployment web --image=nginx:1.27 --replicas=3
+kubectl -n walk rollout status deployment/web
 kubectl -n walk get deploy,rs,pods --show-labels
 kubectl -n walk set image deployment/web nginx=nginx:1.28
 kubectl -n walk rollout status deployment/web

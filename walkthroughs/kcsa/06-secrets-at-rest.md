@@ -16,18 +16,15 @@ kubectl get clusterroles -o name | while read -r r; do
   kubectl get "$r" -o json | grep -q '"secrets"' && echo "$r"; done | head -n 15
 ```
 
-**Local cluster only:** look at the raw value in etcd. Without encryption at rest, the value is readable in the
-database itself.
+**Local cluster only:** look at the raw value in etcd, using the `etcdctl` inside the etcd Pod. Without encryption at
+rest, the value is readable in the database itself.
 
 ```bash
-docker exec kubestronaut-control-plane sh -c '
-  ETCDCTL_API=3 etcdctl --endpoints=https://127.0.0.1:2379 \
-    --cacert=/etc/kubernetes/pki/etcd/ca.crt --cert=/etc/kubernetes/pki/etcd/server.crt \
-    --key=/etc/kubernetes/pki/etcd/server.key get /registry/secrets/walk/api' | strings | grep s3cr3t
+kubectl -n kube-system exec etcd-kubestronaut-control-plane -- etcdctl \
+  --endpoints=https://127.0.0.1:2379 --cacert=/etc/kubernetes/pki/etcd/ca.crt \
+  --cert=/etc/kubernetes/pki/etcd/server.crt --key=/etc/kubernetes/pki/etcd/server.key \
+  get /registry/secrets/walk/api | grep -a -o 's3cr3t-value'
 ```
-
-If `etcdctl` is not in the node image, read the same key from the etcd Pod:
-`kubectl -n kube-system exec etcd-kubestronaut-control-plane -- etcdctl ...` with the same flags.
 
 The CKS lab `cks-04` turns on encryption at rest; afterwards the same command shows a `k8s:enc:aescbc:v1:` prefix and
 no readable value. On AKS you cannot reach etcd; Azure encrypts its storage, and you can add a KMS key.

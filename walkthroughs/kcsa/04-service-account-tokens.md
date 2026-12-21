@@ -5,7 +5,7 @@ Exam domain: Kubernetes Security Fundamentals (authentication, ServiceAccounts).
 ```bash
 kubectl create namespace walk
 kubectl -n walk run app --image=busybox:1.37 -- sleep 3600
-kubectl -n walk wait --for=condition=Ready pod/app
+kubectl -n walk wait --for=condition=Ready pod/app --timeout=2m
 kubectl -n walk get pod app -o jsonpath='{.spec.volumes[0]}' ; echo
 kubectl -n walk exec app -- ls /var/run/secrets/kubernetes.io/serviceaccount
 ```
@@ -25,7 +25,7 @@ Now a Pod without a token:
 ```bash
 kubectl -n walk patch serviceaccount default -p '{"automountServiceAccountToken": false}'
 kubectl -n walk run quiet --image=busybox:1.37 -- sleep 3600
-kubectl -n walk wait --for=condition=Ready pod/quiet
+kubectl -n walk wait --for=condition=Ready pod/quiet --timeout=2m
 kubectl -n walk exec quiet -- ls /var/run/secrets/kubernetes.io/serviceaccount   # no such directory
 ```
 
