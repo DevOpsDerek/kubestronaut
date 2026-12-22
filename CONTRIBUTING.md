@@ -27,11 +27,19 @@ Nobody, maintainers included, pushes straight to `main`.
 ## Checks
 
 ```bash
-scripts/validate-content.sh                     # quiz banks, flashcards, walkthroughs
-shellcheck -x lab scripts/*.sh local/kind.sh    # the scripts
-shellcheck -e SC1091,SC2154,SC2329 exercises/*/*/*.sh
+scripts/validate-content.sh                     # quiz banks, flashcards, walkthroughs, links, lab ids
+sc() { docker run --rm -v "$PWD:/mnt" -w /mnt koalaman/shellcheck:v0.11.0 "$@"; }   # the version CI uses
+sc -x lab scripts/*.sh local/kind.sh            # the scripts
+sc -e SC1091,SC2154,SC2329 exercises/*/*/*.sh
 ./lab up local && ./lab test <exercise-id>      # for any exercise you add or change
+scripts/test-walkthroughs.sh walkthroughs/<exam>/<NN-name>.md   # for any walkthrough you add or change
 ```
+
+`scripts/test-walkthroughs.sh` runs a walkthrough's `bash` blocks in order against the local cluster, in a namespace
+of its own, and fails on signs of a broken walkthrough: a wait that timed out, an unknown flag, YAML that does not
+parse. Errors a walkthrough shows on purpose (Forbidden, a Pod that cannot start) are fine. If a step is meant to time
+out, add `<!-- test: allow "timed out waiting for the condition" -->` above the block; `./lab walk` hides that line.
+CI runs a sample of walkthroughs and every one a pull request adds or changes, and all of them every Monday.
 
 ## Adding content
 
@@ -40,7 +48,7 @@ shellcheck -e SC1091,SC2154,SC2329 exercises/*/*/*.sh
 | Quiz questions | `quiz/<exam>.txt` | `domain\|question\|a\|b\|c\|d\|answer\|why`. See [quiz/README.md](quiz/README.md). Make wrong options as long and specific as the right one: the validator rejects banks where the longest option is usually correct. |
 | Flashcards | `cards/<exam>.txt` | `front\|back`. See [cards/README.md](cards/README.md). |
 | Hands-on exercises | `exercises/<exam>/NN-name/` | `task.md`, `setup.sh`, `check.sh`, `solution.sh`, optional `reset.sh`. See [exercises/README.md](exercises/README.md). `./lab test` must show it failing before the solution and passing after. |
-| Walkthroughs | `walkthroughs/<exam>/NN-name.md` | A guided tour; run every command in it before submitting. |
+| Walkthroughs | `walkthroughs/<exam>/NN-name.md` | A guided tour: `# N. Title`, an `Exam domain:` line, `bash` blocks that use the namespace `walk`, `Check yourself:`, `Then practise:` (hands-on exams) and `Clean up`. A block that starts with `# on the node: ./lab node <name>` runs on that node. Test it with `scripts/test-walkthroughs.sh`. |
 | Command guides | `docs/commands/` | Command, what it does, when to use it. |
 
 No field may contain a `|` character. Never commit kubeconfigs, Terraform state, `lab.env` or credentials;

@@ -30,10 +30,11 @@ The `change-cause` annotation is what `rollout history` shows for each revision;
 
 Now a bad release, with an image that does not exist:
 
+<!-- test: allow "timed out waiting for the condition" -->
 ```bash
 kubectl -n walk set image deployment/web nginx=nginx:does-not-exist
 kubectl -n walk annotate deployment web kubernetes.io/change-cause="v3: broken" --overwrite
-kubectl -n walk rollout status deployment/web --timeout=20s
+kubectl -n walk rollout status deployment/web --timeout=20s   # gives up: timed out waiting for the condition
 kubectl -n walk get pods                      # three old Pods still serving, two new ones failing to pull
 ```
 
