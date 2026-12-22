@@ -39,7 +39,10 @@ scripts/test-walkthroughs.sh walkthroughs/<exam>/<NN-name>.md   # for any walkth
 of its own, and fails on signs of a broken walkthrough: a wait that timed out, an unknown flag, YAML that does not
 parse. Errors a walkthrough shows on purpose (Forbidden, a Pod that cannot start) are fine. If a step is meant to time
 out, add `<!-- test: allow "timed out waiting for the condition" -->` above the block; `./lab walk` hides that line.
-CI runs a sample of walkthroughs and every one a pull request adds or changes, and all of them every Monday.
+CI runs a sample of walkthroughs and every one a pull request adds or changes. It also runs `./lab test` on every
+exercise a pull request touches, and on all of them when the change touches the exercise runner, the add-ons or the
+cluster setup. Every Monday, and whenever someone starts the workflow from the Actions tab, it tests every walkthrough
+and every exercise.
 
 ## Adding content
 
