@@ -129,7 +129,7 @@ ex_walk() {
 # ---- daily routine --------------------------------------------------------------------------
 
 cmd_today() {
-  local exam=${1:-$(cat "$STATE/focus" 2>/dev/null || echo kcna)} next
+  local exam=${1:-$(cat "$STATE/focus" 2>/dev/null || echo kcna)} next step=3
   [[ -f "$ROOT/quiz/$exam.txt" ]] || die "exam must be one of: $(quiz_exams)"
   echo "$exam" >"$STATE/focus"
   info "today's $exam session (change the exam with: ./lab today <exam>)"
@@ -142,10 +142,12 @@ cmd_today() {
   echo
   if [[ -d "$ROOT/walkthroughs/$exam" ]]; then
     next=$(walk_all "$exam" | grep -vxF -f <(walk_done "$exam"; echo '-') | head -n 1 || true)
-    if [[ -n $next ]]; then info "3. On a cluster, read and try: ./lab walk $exam   (next: $next)"; fi
-  else
-    next=$(all_exercises | grep "^$exam/" | grep -vxF -f <(cat "$PROGRESS" 2>/dev/null; echo '-') | head -n 1 || true)
-    if [[ -n $next ]]; then info "3. On a cluster, do one lab: ./lab begin $next"; fi
+    if [[ -n $next ]]; then
+      info "$step. On a cluster, read and try: ./lab walk $exam   (next: $next)"
+      step=$((step + 1))
+    fi
   fi
+  next=$(all_exercises | grep "^$exam/" | grep -vxF -f <(cat "$PROGRESS" 2>/dev/null; echo '-') | head -n 1 || true)
+  if [[ -n $next ]]; then info "$step. On a cluster, do one lab: ./lab begin $next"; fi
   progress_one "$exam"
 }

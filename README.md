@@ -12,7 +12,7 @@ between them, delete the cluster when you finish, and recreate it with one comma
 | [KCNA](https://www.cncf.io/certification/kcna/) | Multiple choice | 500-question quiz with timed exam mode, flashcards, 8 guided walkthroughs, study map |
 | [KCSA](https://www.cncf.io/certification/kcsa/) | Multiple choice | 500-question quiz with timed exam mode, flashcards, 8 guided walkthroughs, study map |
 | [CKAD](https://www.cncf.io/certification/ckad/) | Hands-on | 17 graded exercises, mock exam, 500-question quiz, flashcards, study map |
-| [CKA](https://www.cncf.io/certification/cka/) | Hands-on | 19 graded exercises, mock exam, 500-question quiz, flashcards, study map |
+| [CKA](https://www.cncf.io/certification/cka/) | Hands-on | 19 graded exercises, 10 guided walkthroughs, mock exam, 500-question quiz, flashcards, study map |
 | [CKS](https://www.cncf.io/certification/cks/) | Hands-on | 19 graded exercises, mock exam, 500-question quiz, flashcards, study map |
 | [CKNE](https://training.linuxfoundation.org/certification/certified-kubernetes-network-engineer-ckne/) | Hands-on | 21 graded exercises, mock exam, 500-question quiz, flashcards, study map |
 
@@ -133,7 +133,7 @@ Also for `ckad`, `cks` and `ckne`. How it works and what the score does and does
 ### A daily routine
 
 ```bash
-./lab today             # 20 questions on your weak spots, 10 flashcards, then the next walkthrough or exercise
+./lab today             # 20 questions on your weak spots, 10 flashcards, then the next walkthrough and exercise
 ./lab today kcsa        # switch your focus exam (remembered)
 ./lab progress          # trend, weakest domains and a "ready to book" signal for every exam
 ```
