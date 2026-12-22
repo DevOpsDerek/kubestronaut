@@ -1,6 +1,7 @@
 # Cheat sheets
 
-One page per exam, for revision and for keeping open while you do the exercises.
+One page per exam, for revision and for keeping open while you do the exercises. For what each command does,
+see the [command guides](../commands/README.md) (kubectl, crictl, etcdctl, helm, openssl, Linux and more).
 
 | Sheet | Contents |
 |---|---|

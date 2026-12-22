@@ -1,0 +1,25 @@
+# Command guides
+
+What each command does, when to use it, and the traps, for the tools you type in the hands-on exams. The exam
+cheat sheets in [../cheatsheets/](../cheatsheets/README.md) are the revision pages per exam; these guides are
+the reference per tool.
+
+| Guide | Covers | Most useful for |
+|---|---|---|
+| [kubectl](kubectl.md) | Contexts, reading and shaping output, imperative creation, YAML generation, editing, rollouts, debugging, nodes, RBAC checks | All hands-on exams |
+| [Linux basics](linux-basics.md) | Files, searching, `sed`/`awk`, permissions, processes, disks, `sudo`/`ssh`, shell tricks, `jq`/`yq`, `base64` | All |
+| [Networking](networking.md) | `ip`, `ss`, `nc`, `dig`/`nslookup`, `curl`, `tcpdump`, `iptables`, `conntrack`, `nsenter`, a troubleshooting order | CKA, CKNE |
+| [crictl](crictl.md) | Containers, Pods and images on a node, logs when the API server is down, `ctr` | CKA, CKS |
+| [systemctl and journalctl](systemd-and-logs.md) | Services, logs, the kubelet's files, fixing a NotReady node | CKA, CKS |
+| [kubeadm](kubeadm.md) | Join tokens, certificates, upgrading control plane and worker nodes | CKA |
+| [etcdctl and etcdutl](etcdctl.md) | Snapshot, restore, health, reading raw keys | CKA, CKS |
+| [openssl](openssl.md) | Reading certificates, keys and CSRs, self-signed certificates, testing TLS | CKA, CKS, CKNE |
+| [Helm](helm.md) | Repositories, install, upgrade, values, history, rollback | CKA, CKAD |
+| [Docker and Podman](containers.md) | Building, running, tagging, saving images; a safe Dockerfile | CKAD, CKS |
+| [Security tools](security-tools.md) | Trivy, kube-bench, Falco, AppArmor, seccomp, cosign, kubesec | CKS |
+| [cilium, hubble and istioctl](cilium-hubble-istio.md) | Cilium status and datapath, Hubble flows, Istio proxies and policies | CKNE |
+| [vim and tmux](vim-and-tmux.md) | Setting vim up for YAML, the keys you need, splitting the terminal | All |
+
+Every command can be tried on the lab cluster (`./lab up local`). For node-level tools, get a shell on a node
+with `docker exec -it kubestronaut-control-plane bash` (or `kubestronaut-worker`), the lab's equivalent of
+`ssh` in the exam.
