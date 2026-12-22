@@ -13,7 +13,7 @@ between them, delete the cluster when you finish, and recreate it with one comma
 | [KCSA](https://www.cncf.io/certification/kcsa/) | Multiple choice | 500-question quiz with timed exam mode, flashcards, 8 guided walkthroughs, study map |
 | [CKAD](https://www.cncf.io/certification/ckad/) | Hands-on | 17 graded exercises, 12 guided walkthroughs, mock exam, 500-question quiz, flashcards, study map |
 | [CKA](https://www.cncf.io/certification/cka/) | Hands-on | 19 graded exercises, 10 guided walkthroughs, mock exam, 500-question quiz, flashcards, study map |
-| [CKS](https://www.cncf.io/certification/cks/) | Hands-on | 19 graded exercises, mock exam, 500-question quiz, flashcards, study map |
+| [CKS](https://www.cncf.io/certification/cks/) | Hands-on | 19 graded exercises, 11 guided walkthroughs, mock exam, 500-question quiz, flashcards, study map |
 | [CKNE](https://training.linuxfoundation.org/certification/certified-kubernetes-network-engineer-ckne/) | Hands-on | 21 graded exercises, mock exam, 500-question quiz, flashcards, study map |
 
 > **CKNE becomes a requirement for Kubestronaut status on 15 February 2027**

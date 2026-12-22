@@ -29,10 +29,16 @@ or touch the control plane say so at the top, and work only on the local cluster
 | KCSA | Pod Security, network policy, risky RBAC, ServiceAccount tokens, security context, Secrets at rest, finding risky workloads, metadata and egress |
 | CKA | Inside a node, etcd backup and restore, node maintenance and upgrades, why a Pod is Pending, why a Pod is not running, a Service that does not answer, storage, users and RBAC, Kustomize and Helm, extension points (CRI, CNI, CSI, CRDs) |
 | CKAD | Write YAML fast, init containers and sidecars, Jobs and CronJobs, rolling updates and rollbacks, blue/green and canary, probes, ConfigMaps, Secrets and the downward API, requests, limits and quotas, an app that calls the API, network policies, Services and Ingress, debugging a running app |
+| CKS | The API server and kubelet seen from a Pod, CIS benchmark with kube-bench, node footprint and binary checksums, rolling out Pod Security, seccomp and AppArmor, where Secrets leak, digests, scans and SBOMs, ValidatingAdmissionPolicy, audit logging, from a process to its Pod, TLS for Ingress and between Pods |
 | CKNE | From Service name to Pod, DNS, watching policy drops in Hubble, Gateway API routing and canaries |
 
 Some topics belong to more than one exam. CKAD candidates should also read `./lab walk cka 9` (Kustomize and Helm)
-and `./lab walk kcsa 5` (security context).
+and `./lab walk kcsa 5` (security context). CKS candidates should read the KCSA walkthroughs first: the CKS ones build
+on them, and on `./lab walk cka 8` (users and RBAC).
+
+CKS walkthroughs 2 and 9 work only on the local cluster: they change the control plane, and 9 restarts the API server
+twice. The others name the local nodes (`kubestronaut-worker`); on AKS, use one of your own node names and reach the
+node with `kubectl debug node`.
 
 The CKNE walkthroughs also run Cilium's own tools (`cilium-dbg`, `hubble`) through `kubectl exec` into the
 Cilium agent, so they need a cluster that runs Cilium, which both lab targets do.

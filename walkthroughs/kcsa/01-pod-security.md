@@ -46,8 +46,9 @@ Deployments are a trap: their Pods are rejected by the ReplicaSet, not by your `
 
 ```bash
 kubectl -n walk create deployment trap --image=nginx:1.27
+sleep 3
 kubectl -n walk get deploy trap                     # 0/1 ready
-kubectl -n walk describe rs -l app=trap | tail -n 3  # the real error
+kubectl -n walk events --types=Warning | tail -n 1  # the real error, on the ReplicaSet
 ```
 
 Check yourself:
