@@ -2,6 +2,8 @@ name: ci
 on:
   push: { branches: [main] }
   pull_request:
+  schedule:
+    - cron: "0 5 * * 1" # Mondays: catch drift in images, charts and sites the walkthroughs use
 
 permissions:
   contents: read
@@ -11,9 +13,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - run: shellcheck -x lab scripts/*.sh local/kind.sh
-      - run: shellcheck -e SC1091,SC2154,SC2329 exercises/*/*/*.sh
+      # A pinned shellcheck, so the result does not depend on the runner image. Run the same image locally.
+      - name: shellcheck
+        run: |
+          sc() { docker run --rm -v "$PWD:/mnt" -w /mnt koalaman/shellcheck:v0.11.0 "$@"; }
+          sc --version
+          sc -x lab scripts/*.sh local/kind.sh
+          sc -e SC1091,SC2154,SC2329 exercises/*/*/*.sh
       - run: scripts/validate-content.sh
+      - name: actionlint (workflow files)
+        run: docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.12
       - uses: hashicorp/setup-terraform@v4
       - run: terraform -chdir=aks fmt -check
       - run: terraform -chdir=aks init -backend=false
@@ -35,3 +44,36 @@ jobs:
         run: >-
           kubectl --kubeconfig .kube/local.yaml run dns --rm -i --restart=Never
           --image=registry.k8s.io/e2e-test-images/agnhost:2.53 --command -- nslookup github.com
+
+  # Runs walkthroughs on a real local cluster, the way a student would (scripts/test-walkthroughs.sh): on pull
+  # requests a fixed sample plus every walkthrough the change adds or edits; on the weekly run, all of them.
+  walkthroughs:
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 0 }
+      - name: Install the pinned kind release
+        run: |
+          curl -fsSLo kind https://github.com/kubernetes-sigs/kind/releases/download/v0.33.0/kind-linux-amd64
+          sudo install kind /usr/local/bin/kind
+      - run: ./lab up local
+      - name: Run walkthroughs
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [[ $EVENT == schedule ]]; then
+            files=(walkthroughs/*/[0-9]*.md)
+          else
+            mapfile -t files < <({
+              printf '%s\n' walkthroughs/cka/04-why-pending.md walkthroughs/ckad/04-rolling-updates.md \
+                walkthroughs/cks/08-admission-policy.md walkthroughs/ckne/01-service-path.md
+              git diff --name-only --diff-filter=AMR "$BASE" HEAD -- 'walkthroughs/*/[0-9]*.md'
+            } | sort -u)
+          fi
+          scripts/test-walkthroughs.sh "${files[@]}"
+      - name: Show the output of each walkthrough
+        if: failure()
+        run: for f in .state/walk-tests/*.log; do echo "::group::$f"; cat "$f"; echo "::endgroup::"; done

@@ -43,7 +43,32 @@ for d in walkthroughs/*/; do
     [[ $(basename "$f") == README.md ]] && continue
     [[ $(basename "$f") =~ ^[0-9]{2}-[a-z0-9-]+\.md$ ]] || { echo "$f: name must look like 01-some-topic.md"; bad=1; }
     [[ $(head -n 1 "$f") == '# '* ]] || { echo "$f: must start with a '# ' heading"; bad=1; }
+    grep -q '^Exam domain: ' "$f" || { echo "$f: needs an 'Exam domain:' line"; bad=1; }
+    grep -q '^Check yourself:' "$f" || { echo "$f: needs a 'Check yourself:' list"; bad=1; }
+    if grep -q 'create namespace' "$f" && ! grep -q '^Clean up' "$f"; then
+      echo "$f: creates a namespace but has no 'Clean up'"; bad=1
+    fi
+    (($(grep -c '^```' "$f") % 2 == 0)) || { echo "$f: a code block is not closed"; bad=1; }
   done
 done
+
+# Every "./lab begin <id>" and "./lab walk <exam> <n>" in the docs must point at something that exists.
+while read -r id; do
+  compgen -G "exercises/${id%-*}/${id##*-}-*/task.md" >/dev/null || { echo "./lab begin $id: no such exercise"; bad=1; }
+done < <(grep -rhoE '\./lab (begin|test) [a-z]+-[0-9]{2}' --include='*.md' --exclude-dir=.git . | awk '{ print $3 }' | sort -u)
+while read -r exam n; do
+  compgen -G "walkthroughs/$exam/$(printf '%02d' "$((10#$n))")-*.md" >/dev/null ||
+    { echo "./lab walk $exam $n: no such walkthrough"; bad=1; }
+done < <(grep -rhoE '\./lab walk [a-z]+ [0-9]+' --include='*.md' --exclude-dir=.git . | awk '{ print $3, $4 }' | sort -u)
+
+# Relative links in Markdown must point at files that exist.
+while IFS= read -r hit; do
+  file=${hit%%:*} target=${hit#*](} target=${target%)} target=${target%%#*}
+  [[ -z $target || $target == *://* || $target == mailto:* ]] && continue
+  # A path that climbs above the repository is a GitHub web link, such as ../../security/advisories/new.
+  ups=$(grep -o '\.\./' <<<"$target" | wc -l) depth=$(tr -cd / <<<"${file#./}" | wc -c)
+  ((ups > depth)) && continue
+  [[ -e $(dirname "$file")/$target ]] || { echo "$file: broken link to $target"; bad=1; }
+done < <(grep -rnoE '\]\([^) ]+\)' --include='*.md' --exclude-dir=.git . | sed -E 's/^([^:]+):[0-9]+:/\1:/')
 
 exit "$bad"

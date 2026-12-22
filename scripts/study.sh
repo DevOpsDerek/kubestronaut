@@ -120,7 +120,7 @@ ex_walk() {
     w=$(walk_all "$exam" | grep "^0*$which-" | head -n 1)
     [[ -n $w ]] || die "no walkthrough $which; see ./lab walk $exam list"
   fi
-  cat "$ROOT/walkthroughs/$exam/$w.md"
+  grep -v '^<!-- test: ' "$ROOT/walkthroughs/$exam/$w.md"   # hide notes for scripts/test-walkthroughs.sh
   if ! grep -qx "$exam/$w" "$STATE/walks" 2>/dev/null; then echo "$exam/$w" >>"$STATE/walks"; fi
   echo
   info "run the commands above in another terminal: ./lab shell"
