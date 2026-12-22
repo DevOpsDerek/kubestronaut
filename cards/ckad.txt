@@ -56,3 +56,47 @@ Select by label|kubectl get pods -l app=web,tier!=db
 Resource quota exceeded error|Pods need requests and limits that fit the quota
 LimitRange effect|Gives default requests and limits to containers that set none
 Restart all Pods of a Deployment|kubectl rollout restart deploy/NAME
+Init container behaviour|Runs to completion, one at a time in order, before the app containers start
+Init container failing: status and logs|Init:Error or Init:CrashLoopBackOff; kubectl logs POD -c INIT_NAME
+Adapter vs ambassador|An adapter reshapes the app's output; an ambassador proxies the app's connections outwards
+emptyDir in memory|emptyDir: medium: Memory (tmpfs, counts against the memory limit)
+Pod IP as an environment variable|valueFrom.fieldRef.fieldPath: status.podIP
+Memory limit as an environment variable|valueFrom.resourceFieldRef.resource: limits.memory
+Pod labels as a file|A downwardAPI volume with an item for fieldRef metadata.labels
+ConfigMap key from a file with another name|kubectl create configmap NAME --from-file=KEY=path/to/file
+ConfigMap from an env file|kubectl create configmap NAME --from-env-file=app.env
+ConfigMap changes reach the Pod|Mounted files update after a short delay; env vars and subPath mounts never do
+Immutable ConfigMap or Secret|immutable: true (to change it, delete and recreate)
+Create a TLS Secret|kubectl create secret tls NAME --cert=tls.crt --key=tls.key
+Create a registry Secret|kubectl create secret docker-registry NAME --docker-server=S --docker-username=U --docker-password=P
+Use a registry Secret|spec.imagePullSecrets with its name, or add it to the ServiceAccount
+data vs stringData in a Secret|data is base64 encoded; stringData takes plain text and is merged into data
+Decode one Secret value|kubectl get secret NAME -o jsonpath='{.data.KEY}', then base64 -d
+Job that runs N times, M at once|completions: N, parallelism: M
+Indexed Job|completionMode: Indexed; each Pod reads its number from JOB_COMPLETION_INDEX
+CronJob schedule fields|minute, hour, day of month, month, day of week
+CronJob overlap control|concurrencyPolicy: Allow, Forbid or Replace
+CronJob history kept|successfulJobsHistoryLimit (default 3) and failedJobsHistoryLimit (default 1)
+restartPolicy allowed in a Job|Never or OnFailure (not Always)
+Probe timing fields|initialDelaySeconds, periodSeconds, timeoutSeconds, failureThreshold, successThreshold
+Readiness probe fails|The Pod leaves the Service endpoints; the container is not restarted
+Liveness probe fails|The kubelet restarts the container
+QoS class Guaranteed|Every container sets CPU and memory limits equal to its requests
+QoS class BestEffort|No requests or limits at all; evicted first under node pressure
+Over the CPU limit vs over the memory limit|CPU is throttled; memory over the limit gets the container OOMKilled
+Quota on cpu or memory means|Every new Pod must set those requests or limits, or get them from a LimitRange
+Roll back to a revision|kubectl rollout undo deploy/NAME --to-revision=N
+Record why a rollout happened|kubectl annotate deploy NAME kubernetes.io/change-cause="..."
+Rollout stuck|kubectl rollout status deploy/NAME, then the new ReplicaSet's Pods; progressDeadlineSeconds marks it failed
+Service port vs targetPort|port is what clients call; targetPort is the container's port, by number or name
+Reach a Service in another namespace|NAME.NAMESPACE, or NAME.NAMESPACE.svc.cluster.local
+Ingress pathType values|Exact, Prefix, ImplementationSpecific
+Ingress default backend|spec.defaultBackend
+Egress policy that keeps DNS working|Allow UDP and TCP port 53 to the kube-dns Pods in kube-system
+A Pod that keeps running|kubectl run NAME --image=IMG --command -- sleep 3600
+command and args vs the image|command replaces ENTRYPOINT; args replaces CMD
+Set environment variables on a Deployment|kubectl set env deploy/NAME KEY=VALUE (or --from=configmap/NAME)
+Show labels as columns|kubectl get pods -L app,tier
+Logs from every Pod of an app|kubectl logs -l app=NAME --all-containers --prefix
+Delete a Pod at once|kubectl delete pod NAME --grace-period=0 --force
+Pod stuck Terminating|A finalizer, or a node that is gone; check metadata.finalizers

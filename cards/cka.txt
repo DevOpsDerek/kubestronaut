@@ -57,3 +57,46 @@ JSONPath for all node internal IPs|kubectl get nodes -o jsonpath='{.items[*].sta
 Explain a field|kubectl explain pod.spec.containers --recursive
 Set the namespace for the context|kubectl config set-context --current --namespace=NS
 Switch context|kubectl config use-context NAME
+Mark a node unschedulable only|kubectl cordon NODE (running Pods stay where they are)
+What blocks a drain|A PodDisruptionBudget it would break, or Pods with no controller (those need --force)
+Renew kubeadm certificates|kubeadm certs renew all, then restart the control plane static Pods
+Approve a user's certificate request|kubectl certificate approve NAME (CSR signerName kubernetes.io/kube-apiserver-client)
+Get the signed certificate from a CSR|kubectl get csr NAME -o jsonpath='{.status.certificate}', then base64 -d
+Add a user to a kubeconfig|kubectl config set-credentials NAME --client-certificate=FILE --client-key=FILE --embed-certs
+Create a context|kubectl config set-context NAME --cluster=C --user=U --namespace=N
+Test as a member of a group|kubectl auth can-i VERB RESOURCE --as=USER --as-group=GROUP
+User name of a ServiceAccount|system:serviceaccount:NAMESPACE:NAME
+Grant a ClusterRole in one namespace only|A RoleBinding in that namespace that refers to the ClusterRole
+Create a ClusterRoleBinding|kubectl create clusterrolebinding NAME --clusterrole=R --user=U (or --serviceaccount=NS:SA)
+Combine ClusterRoles automatically|aggregationRule with clusterRoleSelectors (edit picks up the label rbac.authorization.k8s.io/aggregate-to-edit)
+Mirror Pod name|The static Pod's name plus -NODENAME
+Remove a static Pod|Move its file out of /etc/kubernetes/manifests (deleting the mirror Pod does nothing)
+Find the kubelet's unit file and drop-ins|systemctl cat kubelet
+kubelet flags written by kubeadm|/var/lib/kubelet/kubeadm-flags.env
+kubelet will not start: where to look|journalctl -u kubelet -n 50 --no-pager (often a typo in /var/lib/kubelet/config.yaml)
+crictl runtime endpoint|unix:///run/containerd/containerd.sock, set in /etc/crictl.yaml
+Pods on one node|kubectl get pods -A -o wide --field-selector spec.nodeName=NODE
+Which Pod uses a PVC|kubectl describe pvc NAME, the Used By line
+PVC stuck Pending|No PV matching size, access mode and storageClassName, or WaitForFirstConsumer waiting for a Pod
+Bind volumes only when a Pod needs them|volumeBindingMode: WaitForFirstConsumer
+Grow a PVC|Raise spec.resources.requests.storage; the StorageClass needs allowVolumeExpansion: true
+Access mode for a single Pod|ReadWriteOncePod
+Service without a selector|Create its EndpointSlice yourself, labelled kubernetes.io/service-name: NAME
+Service IP range setting|--service-cluster-ip-range on the API server
+Pod IP range setting|--cluster-cidr on the controller manager, with --allocate-node-cidrs=true
+Test DNS from a Pod|kubectl run t --rm -it --image=busybox:1.37 --restart=Never -- nslookup kubernetes.default
+Allow traffic from one namespace|namespaceSelector matchLabels kubernetes.io/metadata.name: NS
+Default IngressClass annotation|ingressclass.kubernetes.io/is-default-class: "true"
+Attach a route to a Gateway|parentRefs with the Gateway's name, plus sectionName for one listener
+HPA shows unknown targets|metrics-server is missing, or the containers have no CPU requests
+Spread Pods across nodes or zones|topologySpreadConstraints: maxSkew, topologyKey, whenUnsatisfiable
+Tolerate every taint|A toleration with operator: Exists and no key
+Taint effects|NoSchedule, PreferNoSchedule, NoExecute (NoExecute also evicts running Pods)
+Run a Pod on a control plane node|Tolerate node-role.kubernetes.io/control-plane:NoSchedule
+Resource kinds and short names|kubectl api-resources
+Count Pods|kubectl get pods -A --no-headers, piped into wc -l
+API server health, check by check|kubectl get --raw='/readyz?verbose'
+Why a container restarted|kubectl describe pod: Last State, Reason and Exit Code
+Exit code 137|Killed with SIGKILL, usually OOMKilled at the memory limit
+ImagePullBackOff: first check|Events in kubectl describe pod: image name, tag, registry and imagePullSecrets
+kube-proxy mode|mode in the kube-proxy ConfigMap: empty means iptables; ipvs and nftables are the others
