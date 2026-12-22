@@ -44,3 +44,7 @@ YAML
 done
 kubectl -n ckne-10 wait --for=condition=Available deploy --all --timeout=180s
 kubectl -n ckne-10 wait --for=condition=Ready pod/client pod/intruder pod/legacy --timeout=180s
+# Wait until every sidecar has been sent the routes to api. On a busy cluster istiod can take a minute or two,
+# and starting before then gives confusing results.
+reachable() { [[ $(kubectl -n ckne-10 exec "$1" -c c -- curl -s -m 4 -o /dev/null -w '%{http_code}' http://api/hostname) == 200 ]]; }
+for p in client intruder legacy; do retry 240 reachable "$p"; done
