@@ -49,7 +49,7 @@ to a central store.
 HorizontalPodAutoscaler read. A new Pod needs up to a minute before it has numbers:
 
 ```bash
-until kubectl -n walk top pod talker >/dev/null 2>&1; do sleep 5; done
+for i in $(seq 24); do kubectl -n walk top pod talker >/dev/null 2>&1 && break; sleep 5; done    # up to 2 minutes
 kubectl -n walk top pod talker
 kubectl top nodes
 kubectl top pods -A --sort-by=memory | head -n 5
