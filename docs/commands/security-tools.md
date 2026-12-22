@@ -86,6 +86,8 @@ Lab exercise: `cks-10`.
 | `cosign sign --key cosign.key IMAGE` | Signs an image (by digest). |
 | `syft IMAGE -o spdx-json` | Generates an SBOM. `grype IMAGE` (or `grype sbom:file.json`) scans for vulnerabilities. |
 | `kubesec scan pod.yaml` | Scores a manifest's security settings and suggests improvements. |
+| `kube-linter lint FILE_OR_DIR` | Checks manifests and Helm charts against about 60 rules: privileged containers, the `latest` tag, no read-only root file system, no `runAsNonRoot`, missing requests and limits. Exits 1 when it finds something, so it can fail a CI job. `kube-linter checks list` shows the rules. |
+| `hadolint Dockerfile` | Lints a Dockerfile: unpinned base images and packages, `ADD` instead of `COPY`, running as root, `CMD` not in JSON form. |
 | `kubectl-who-can create pods`, `rbac-tool` | Find who has a permission (if installed). |
 | `sha512sum kubelet` | Compare a binary with the checksum published for its release, to detect tampering. |
 

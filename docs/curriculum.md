@@ -91,7 +91,7 @@ several exams is worth doing for each of them.
 | | SBOMs and the supply chain | `walk cks 7` |
 | | Pin images by digest | `walk cks 7`, `cks-19` |
 | | Permitted registries, signing | `walk cks 8`, `cks-07` for registries. Signing: try [cosign](https://docs.sigstore.dev) with `./lab addon kyverno` |
-| | Static analysis | `walk cks 7`, `cks-17` (fix Dockerfile and manifest findings). Also try KubeLinter or Kubesec |
+| | Static analysis | `walk cks 7`, `cks-17` (fix Dockerfile and manifest findings). KubeLinter, Kubesec and hadolint: [security tools guide](commands/security-tools.md#supply-chain-and-static-analysis) |
 | **Monitoring, logging and runtime security (20%)** | Detect malicious behaviour; investigate attacks | `walk cks 10`, `cks-09`, `cks-15` (find a miner process), `cks-16` (audit log investigation). Try it: `./lab addon falco`, open a shell in a Pod, and read the alert |
 | | Immutable containers | `walk cks 10`, `ckad-05` |
 | | Audit logs | `walk cks 9`, `cks-03` |
