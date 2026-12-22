@@ -1,0 +1,59 @@
+# front|back   (original; commands and facts to recall without searching)
+Static Pod manifests folder|/etc/kubernetes/manifests
+kubelet config file (kubeadm)|/var/lib/kubelet/config.yaml
+kubelet logs|journalctl -u kubelet
+Restart the kubelet|systemctl restart kubelet
+List containers on a node|crictl ps -a
+Logs of a crashed control plane container|crictl logs <id>, or /var/log/pods
+etcd snapshot save|ETCDCTL_API=3 etcdctl snapshot save FILE --endpoints=https://127.0.0.1:2379 --cacert --cert --key
+etcd certificates folder|/etc/kubernetes/pki/etcd
+Restore an etcd snapshot|etcdutl snapshot restore FILE --data-dir NEWDIR, then point the etcd manifest's hostPath at NEWDIR
+Check a snapshot|etcdutl snapshot status FILE -w table
+Generate a Deployment YAML|kubectl create deploy NAME --image=IMG --dry-run=client -o yaml
+Expose a Deployment|kubectl expose deploy NAME --port=80 --target-port=8080
+Create a Role|kubectl create role NAME --verb=get,list --resource=pods
+Bind a Role to a ServiceAccount|kubectl create rolebinding NAME --role=R --serviceaccount=NS:SA
+Test permissions|kubectl auth can-i VERB RESOURCE --as=system:serviceaccount:NS:SA
+Drain a node|kubectl drain NODE --ignore-daemonsets --delete-emptydir-data
+Return a node to service|kubectl uncordon NODE
+kubeadm upgrade order|upgrade kubeadm, kubeadm upgrade plan, kubeadm upgrade apply, then drain, upgrade kubelet and kubectl, restart, uncordon
+Upgrade a worker's config|kubeadm upgrade node
+Print a join command|kubeadm token create --print-join-command
+Certificate expiry|kubeadm certs check-expiration
+Taint a node|kubectl taint nodes NODE key=value:NoSchedule
+Remove a taint|kubectl taint nodes NODE key=value:NoSchedule-
+Label a node|kubectl label node NODE key=value
+Roll back a Deployment|kubectl rollout undo deploy/NAME --to-revision=N
+Rollout history|kubectl rollout history deploy/NAME
+Scale|kubectl scale deploy NAME --replicas=N
+Autoscale|kubectl autoscale deploy NAME --cpu-percent=50 --min=1 --max=5
+Sort Pods by restarts|kubectl get pods --sort-by='.status.containerStatuses[0].restartCount'
+Top Pods by CPU|kubectl top pods --sort-by=cpu
+Events in time order|kubectl get events --sort-by=.lastTimestamp
+Previous container logs|kubectl logs POD --previous
+Run a throwaway test Pod|kubectl run tmp --rm -it --image=busybox -- sh
+Find the API server flags|cat /etc/kubernetes/manifests/kube-apiserver.yaml
+Where are kubeconfigs for components|/etc/kubernetes/*.conf
+PV access mode for many nodes writing|ReadWriteMany
+Bind a PVC to a specific PV|volumeName in the PVC, matching storageClassName
+Default StorageClass annotation|storageclass.kubernetes.io/is-default-class: "true"
+Reclaim policy that keeps data|Retain
+Gateway API route for HTTP|HTTPRoute with parentRefs to a Gateway
+Pod DNS name of Service web in ns shop|web.shop.svc.cluster.local
+CoreDNS config|ConfigMap coredns in kube-system (the Corefile)
+CNI config folder|/etc/cni/net.d
+Service with no endpoints: first check|selector vs Pod labels: kubectl get pods --show-labels
+Pod Pending: first check|kubectl describe pod, Events section
+Node NotReady: first check|kubectl describe node, then the kubelet on that node
+Install a Helm chart|helm install NAME REPO/CHART -n NS --create-namespace
+List Helm releases|helm list -A
+Upgrade a Helm release with a value|helm upgrade NAME CHART --set key=value
+Apply a Kustomize folder|kubectl apply -k DIR
+Pin a Pod to a node by name|spec.nodeName (bypasses the scheduler)
+Required node affinity field|requiredDuringSchedulingIgnoredDuringExecution
+Priority for Pods|PriorityClass, then priorityClassName in the Pod
+Limit resources per namespace|ResourceQuota (totals) and LimitRange (per container defaults)
+JSONPath for all node internal IPs|kubectl get nodes -o jsonpath='{.items[*].status.addresses[?(@.type=="InternalIP")].address}'
+Explain a field|kubectl explain pod.spec.containers --recursive
+Set the namespace for the context|kubectl config set-context --current --namespace=NS
+Switch context|kubectl config use-context NAME

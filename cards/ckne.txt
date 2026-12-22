@@ -1,0 +1,63 @@
+# front|back   (original; commands and facts to recall without searching)
+Service DNS name|NAME.NS.svc.cluster.local
+Headless Service|clusterIP: None, DNS returns Pod IPs
+StatefulSet Pod DNS|POD.SERVICE.NS.svc.cluster.local
+Manual endpoints label|kubernetes.io/service-name on the EndpointSlice
+List a Service's endpoints|kubectl get endpointslices -l kubernetes.io/service-name=NAME
+Keep client source IP|externalTrafficPolicy: Local
+Same-zone routing|trafficDistribution: PreferClose
+CoreDNS config|ConfigMap coredns in kube-system
+Forward a domain in CoreDNS|server block for the zone with forward . IP
+CoreDNS query logging|Add the log plugin to the Corefile
+Pod DNS settings file|/etc/resolv.conf
+ndots default|5
+hostNetwork Pod DNS policy|ClusterFirstWithHostNet
+Custom Pod DNS|dnsPolicy None with dnsConfig
+DNS must be allowed for egress on|UDP and TCP 53 to kube-dns
+AND in NetworkPolicy from|namespaceSelector and podSelector in the same list element
+OR in NetworkPolicy from|Separate list elements
+Namespace name label|kubernetes.io/metadata.name
+Cilium DNS-based egress|toFQDNs plus a dns rule to kube-dns
+Cilium deny rule|ingressDeny or egressDeny
+Cilium internet entity|world
+Cilium API server entity|kube-apiserver
+Cilium L7 HTTP rule|toPorts.rules.http with method and path
+Cilium cluster-wide policy|CiliumClusterwideNetworkPolicy
+Cilium status|cilium status, or cilium-dbg status in the agent
+Cilium Services table|cilium-dbg service list
+Cilium endpoints|cilium-dbg endpoint list
+Cilium policy decision trace|cilium-dbg policy trace
+Cilium node health|cilium-health status
+Cilium encryption status|cilium-dbg encrypt status
+Cilium egress gateway object|CiliumEgressGatewayPolicy
+Cilium LoadBalancer IPs|CiliumLoadBalancerIPPool plus L2 announcements or BGP
+Live flows|hubble observe --follow
+Drops only|hubble observe --verdict DROPPED
+Flows from a Pod|hubble observe --from-pod NS/NAME
+DNS flows|hubble observe --protocol dns
+HTTP errors in flows|hubble observe --http-status 500
+Connect Hubble CLI|cilium hubble port-forward
+Gateway API listener TLS|tls.certificateRefs to a TLS Secret
+Route attaching to Gateway|parentRefs
+Traffic split|backendRefs with weights
+Redirect to HTTPS|RequestRedirect filter with scheme https
+Rewrite a path prefix|URLRewrite with ReplacePrefixMatch
+Copy traffic to a test backend|RequestMirror filter
+Cross-namespace backend|ReferenceGrant in the target namespace
+Route not attached: where to look|kubectl describe httproute, status.parents conditions
+Test a host without DNS|curl --resolve HOST:443:IP https://HOST/
+Istio mTLS strict|PeerAuthentication mode STRICT
+Istio allow only one ServiceAccount|AuthorizationPolicy from.source.principals cluster.local/ns/NS/sa/SA
+Istio allow-nothing|AuthorizationPolicy with a selector and no rules
+Istio subsets|DestinationRule subsets by labels
+Istio split|VirtualService route weights to subsets
+Istio external host|ServiceEntry
+Istio sidecar injection label|istio-injection=enabled
+Istio ambient label|istio.io/dataplane-mode=ambient
+Istio config check|istioctl analyze
+cert-manager request|Certificate resource with issuerRef
+Multus extra network|NetworkAttachmentDefinition, Pod annotation k8s.v1.cni.cncf.io/networks
+CNI config and binaries|/etc/cni/net.d and /opt/cni/bin
+Enter a Pod's network namespace|nsenter -t PID -n (PID from crictl inspect)
+MTU problem symptom|Small requests work, large transfers hang
+Debug network in a Pod|kubectl debug -it POD --image=nicolaka/netshoot

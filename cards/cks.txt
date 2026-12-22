@@ -1,0 +1,50 @@
+# front|back   (original; commands and facts to recall without searching)
+Enforce restricted Pod Security|kubectl label ns NS pod-security.kubernetes.io/enforce=restricted
+Restricted level essentials|runAsNonRoot, allowPrivilegeEscalation false, drop ALL, seccomp RuntimeDefault
+Default-deny NetworkPolicy|podSelector: {} with policyTypes Ingress and Egress, no rules
+Block the metadata endpoint|egress ipBlock 0.0.0.0/0 except 169.254.169.254/32
+Audit policy flag|--audit-policy-file
+Audit log flags|--audit-log-path, --audit-log-maxage, --audit-log-maxbackup, --audit-log-maxsize
+Audit levels|None, Metadata, Request, RequestResponse
+Audit rule evaluation|First matching rule wins
+Encryption at rest flag|--encryption-provider-config
+Encryption provider that writes|The first one listed
+Rewrite Secrets after enabling encryption|kubectl get secrets -A -o json, piped into kubectl replace -f -
+Read a Secret straight from etcd|etcdctl get /registry/secrets/NS/NAME with the etcd certificates
+seccomp profile folder|/var/lib/kubelet/seccomp
+Use a custom seccomp profile|seccompProfile type Localhost, localhostProfile relative to the seccomp folder
+AppArmor in a Pod (1.30+)|securityContext.appArmorProfile type Localhost, localhostProfile NAME
+Load an AppArmor profile|apparmor_parser -q FILE
+List loaded AppArmor profiles|aa-status
+RuntimeClass for gVisor|handler runsc, then runtimeClassName in the Pod
+Kubelet anonymous auth setting|authentication.anonymous.enabled: false
+Kubelet authorization setting|authorization.mode: Webhook
+Kubelet read-only port setting|readOnlyPort: 0
+API server: stop anonymous access|--anonymous-auth=false (check probes still work)
+API server: authorization modes|--authorization-mode=Node,RBAC
+API server: NodeRestriction|--enable-admission-plugins includes NodeRestriction
+Image policy webhook config flag|--admission-control-config-file
+Scan an image|trivy image --severity HIGH,CRITICAL IMG
+Fail CI on critical CVEs|trivy image --exit-code 1 --severity CRITICAL IMG
+Scan manifests|kubesec scan FILE or trivy config DIR
+Sign an image|cosign sign --key cosign.key IMG
+Verify an image|cosign verify --key cosign.pub IMG
+Pin an image|repo@sha256:DIGEST
+Falco local rules file|/etc/falco/falco_rules.local.yaml
+Falco process fields|proc.name, proc.cmdline, proc.pname
+Falco container fields|container.id, container.name, k8s.pod.name, k8s.ns.name
+Falco alerts on a node|journalctl -u falco
+Find container PID on a node|crictl inspect ID, then read the pid field
+Who deleted it?|Search the audit log for verb delete and read user.username
+Immutable container|readOnlyRootFilesystem true, emptyDir for writable paths, no shell
+Disable token mount|automountServiceAccountToken: false
+Least-privilege RBAC check|kubectl auth can-i --list --as=system:serviceaccount:NS:SA
+Remove cluster-admin from a ServiceAccount|Delete the ClusterRoleBinding that grants it
+Verify a kubectl binary|sha256sum kubectl, compare with the published .sha256 file
+CIS benchmark tool|kube-bench run --targets master,node
+Ingress TLS|spec.tls with hosts and secretName of a kubernetes.io/tls Secret
+mTLS in Istio|PeerAuthentication mode STRICT
+Cilium node-to-node encryption|encryption.enabled=true, encryption.type=wireguard
+Restrict registries|Admission policy (Kyverno, Gatekeeper or ValidatingAdmissionPolicy) on image prefix
+Isolate a compromised Pod|Deny-all NetworkPolicy matching its labels; keep it for evidence
+Static Pod changes take effect|When the kubelet sees the file change; back up outside the manifests folder

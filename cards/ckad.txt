@@ -1,0 +1,58 @@
+# front|back   (original; commands and facts to recall without searching)
+Create a Pod quickly|kubectl run NAME --image=IMG --port=80
+Pod YAML to edit|kubectl run NAME --image=IMG --dry-run=client -o yaml > pod.yaml
+Create a Job|kubectl create job NAME --image=IMG -- CMD
+Create a CronJob|kubectl create cronjob NAME --image=IMG --schedule="*/5 * * * *" -- CMD
+Run a Job from a CronJob now|kubectl create job NAME --from=cronjob/CJ
+Job fields for retries and parallel runs|backoffLimit, completions, parallelism
+Stop a Job after a time|activeDeadlineSeconds
+Delete finished Jobs automatically|ttlSecondsAfterFinished
+Create a ConfigMap from literals|kubectl create configmap NAME --from-literal=k=v
+Create a Secret|kubectl create secret generic NAME --from-literal=k=v
+All keys as environment variables|envFrom with configMapRef or secretRef
+One key as an environment variable|env.valueFrom.configMapKeyRef (or secretKeyRef)
+Mount a ConfigMap as files|volumes.configMap plus volumeMounts
+Readiness probe purpose|Controls whether the Pod receives Service traffic
+Liveness probe purpose|Restarts the container when it fails
+Startup probe purpose|Holds off other probes until a slow app has started
+Probe types|httpGet, tcpSocket, exec, grpc
+Native sidecar container|initContainers entry with restartPolicy: Always
+Share files between containers|An emptyDir volume mounted in both
+Run as a non-root user|securityContext.runAsUser and runAsNonRoot: true
+Read-only root file system|securityContext.readOnlyRootFilesystem: true
+Drop capabilities|securityContext.capabilities.drop: [ALL]
+Set requests and limits imperatively|kubectl set resources deploy NAME --requests=cpu=100m --limits=memory=128Mi
+Change an image|kubectl set image deploy/NAME CONTAINER=IMG:TAG
+Watch a rollout|kubectl rollout status deploy/NAME
+Pause and resume a rollout|kubectl rollout pause / resume deploy/NAME
+RollingUpdate knobs|maxSurge and maxUnavailable
+Recreate strategy|Stops all old Pods before starting new ones
+Canary with plain Services|Two Deployments sharing a label the Service selects; replicas set the split
+Blue-green with a Service|Change the Service selector from version=blue to version=green
+Create a ServiceAccount|kubectl create sa NAME
+Use a ServiceAccount|spec.serviceAccountName
+Do not mount the token|automountServiceAccountToken: false
+Allow traffic to Pods with a policy|NetworkPolicy podSelector plus ingress from selectors and ports
+Expose on a node port|kubectl expose deploy NAME --type=NodePort --port=80
+Create an Ingress quickly|kubectl create ingress NAME --rule="host/path=svc:80"
+Port-forward to a Service|kubectl port-forward svc/NAME 8080:80
+Logs of one container|kubectl logs POD -c CONTAINER
+Exec into a container|kubectl exec -it POD -c CONTAINER -- sh
+Debug with an ephemeral container|kubectl debug -it POD --image=busybox --target=CONTAINER
+Copy a file out of a Pod|kubectl cp NS/POD:/path ./local
+Build an image|docker build -t NAME:TAG . (or podman build)
+Save an image to a tar file|docker save NAME:TAG -o file.tar
+Helm: install with a values file|helm install NAME CHART -f values.yaml
+Helm: show chart values|helm show values REPO/CHART
+Helm: roll back|helm rollback NAME REVISION
+Kustomize: render without applying|kubectl kustomize DIR
+Kustomize: change image tag|images: [{ name: app, newTag: v2 }] in kustomization.yaml
+Find an API version|kubectl api-resources, then search the output for the KIND
+Fix a deprecated API|kubectl explain KIND to see the current version, then update apiVersion
+Custom resource list|kubectl get crd
+Add a label|kubectl label pod NAME key=value
+Add an annotation|kubectl annotate pod NAME key=value
+Select by label|kubectl get pods -l app=web,tier!=db
+Resource quota exceeded error|Pods need requests and limits that fit the quota
+LimitRange effect|Gives default requests and limits to containers that set none
+Restart all Pods of a Deployment|kubectl rollout restart deploy/NAME
