@@ -104,7 +104,8 @@ walk_done() { grep "^$1/" "$STATE/walks" 2>/dev/null | cut -d/ -f2; }
 
 ex_walk() {
   local exam=${1:-} which=${2:-next} w f
-  [[ -n $exam && -d "$ROOT/walkthroughs/$exam" ]] || die "usage: ./lab walk <kcna|kcsa> [list|number]"
+  [[ -n $exam && -d "$ROOT/walkthroughs/$exam" ]] ||
+    die "usage: ./lab walk <$(find "$ROOT/walkthroughs" -mindepth 1 -maxdepth 1 -type d -exec basename {} \; | sort | paste -sd'|' -)> [list|number]"
   if [[ $which == list ]]; then
     while read -r w; do
       if walk_done "$exam" | grep -qx "$w"; then f=x; else f=' '; fi
