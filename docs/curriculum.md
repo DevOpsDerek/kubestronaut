@@ -39,7 +39,7 @@ several exams is worth doing for each of them.
 | | Persistent volumes and claims | `walk cka 7`, `cka-02` |
 | **Troubleshooting (30%)** | Clusters and nodes | `walk cka 1`, `cka-06` |
 | | Cluster components | `walk cka 1`, `walk kcna 1`, `cka-07`, `cka-17` |
-| | Resource usage | `walk kcna 10`, `cka-08`. Try it: `kubectl top pods -A --sort-by=memory` |
+| | Resource usage | `walk kcna 10`, `cka-08`, `ckad-18` |
 | | Container output streams, failing Pods | `walk cka 5`, `walk cka 4`, `ckad-01`, `cka-18` |
 | | Services and networking | `walk cka 6`, `cka-03`, `cka-15`, `ckne-01` |
 
@@ -48,7 +48,7 @@ several exams is worth doing for each of them.
 | Domain | Competency | Practise |
 |---|---|---|
 | **Application design and build (20%)** | Build and modify container images | `ckad-17` (local only; the exam may use Podman instead of Docker). `walk kcna 9` shows image layers on a node |
-| | Choose the right workload resource | `walk ckad 3`, `ckad-04`, `ckad-10` |
+| | Choose the right workload resource | `walk ckad 3`, `ckad-04`, `ckad-10`, `ckad-19` (a DaemonSet) |
 | | Multi-container Pods | `walk ckad 2`, `ckad-01`, `ckad-11` |
 | | Persistent and ephemeral volumes | `walk cka 7`, `walk ckad 2`, `cka-02`, `ckad-01` |
 | **Application deployment (20%)** | Blue/green and canary | `walk ckad 5`, `ckad-03`, `ckad-08`, `ckne-04` |
@@ -57,7 +57,7 @@ several exams is worth doing for each of them.
 | | Kustomize | `walk cka 9`, `ckad-06`, [Kustomize guide](commands/kustomize.md) |
 | **Observability and maintenance (15%)** | API deprecations | `ckad-09`, [API versions and removals](commands/api-access.md#api-versions-and-removals). Also read the [deprecation guide](https://kubernetes.io/docs/reference/using-api/deprecation-guide/) |
 | | Probes and health checks | `walk ckad 6`, `ckad-02`, `ckne-01` |
-| | CLI monitoring, logs, debugging | `walk ckad 12`, `walk kcna 10`, `ckad-01`, `cka-03` |
+| | CLI monitoring, logs, debugging | `walk ckad 12`, `walk kcna 10`, `ckad-18` (top, sort and crash logs), `ckad-01`, `cka-03` |
 | **Environment, configuration and security (25%)** | CRDs and operators | `walk cka 10`, `cka-13` |
 | | Authentication, authorization, admission | `walk ckad 9`, `walk kcsa 10`, `cka-01`, `cks-07` |
 | | Requests, limits and quotas | `walk ckad 8`, `ckad-02`, `ckad-07` |
