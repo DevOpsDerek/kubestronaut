@@ -203,9 +203,9 @@ Dependabot cannot read `versions.env`, so bump Kubernetes and chart versions by 
 ### Repository rules
 
 `main` is protected by a ruleset (**Settings > Rules**): every change arrives as a pull request, is
-squash-merged, needs the `lint` and `local` CI checks to pass on an up-to-date branch, and needs one approving
-review from a code owner (the approval is reset when new commits are pushed). Nobody can force-push to `main`
-or delete it.
+squash-merged, needs the `lint`, `local` and `walkthroughs` CI checks to pass on an up-to-date branch, and needs
+one approving review from a code owner (the approval is reset when new commits are pushed). Nobody can force-push
+to `main` or delete it.
 
 Repository admins may merge a pull request without the approval (tick "Merge without waiting for
 requirements"), which a sole maintainer needs because GitHub does not let you approve your own pull request.
