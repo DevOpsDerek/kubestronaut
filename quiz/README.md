@@ -51,6 +51,8 @@ Do not use the `|` character inside a field, or refer to options by letter in th
 move. Use one of the domain names already in the file, so the per-domain scores stay meaningful.
 
 Then run `scripts/validate-content.sh`. It checks every line has eight fields, the answer is a to d, no two
-options are the same, there are no duplicate questions, and explanations do not name a letter. CI runs it too.
+options are the same, there are no duplicate questions, and explanations do not name a letter. It also fails a
+bank where the correct option is the longest in more than half the questions, because then you could pass by
+picking the longest answer. Make wrong options as specific and as long as the right one. CI runs it too.
 
 Do not add real exam questions, or questions copied from a paid course.

@@ -15,7 +15,13 @@ for f in quiz/*.txt; do
     { k = tolower($2); gsub(/[^a-z0-9]/, "", k); if (k in q) { printf "%s:%d: same question as line %d\n", f, NR, q[k]; bad=1 } else q[k] = NR }
     $8 ~ /(^|[^a-z])(option|answer) [abcd]([^a-z]|$)/ { printf "%s:%d: the explanation names an option by letter; options are shuffled\n", f, NR; bad=1 }
     { d[$1]++ }
-    END { printf "%-16s %4d questions:", f, n; for (k in d) printf " %s %d,", k, d[k]; print ""; exit bad }
+    { a = 2 + index("abcd", $7); l = length($a); top = 1
+      for (i = 3; i <= 6; i++) if (i != a && length($i) >= l) top = 0
+      longest += top }
+    END { printf "%-16s %4d questions:", f, n; for (k in d) printf " %s %d,", k, d[k]; print ""
+          # If the right answer is usually the longest option, you can pass without knowing anything.
+          if (n && longest * 100 / n > 50) { printf "%s: the correct option is the longest in %d%% of questions (max 50%%); lengthen some wrong options\n", f, longest * 100 / n; bad=1 }
+          exit bad }
   ' "$f" || bad=1
 done
 
