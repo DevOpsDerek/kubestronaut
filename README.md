@@ -9,8 +9,8 @@ between them, delete the cluster when you finish, and recreate it with one comma
 
 | Exam | Format | What this repo gives you |
 |---|---|---|
-| [KCNA](https://www.cncf.io/certification/kcna/) | Multiple choice | 500-question quiz with timed exam mode, flashcards, 8 guided walkthroughs, study map |
-| [KCSA](https://www.cncf.io/certification/kcsa/) | Multiple choice | 500-question quiz with timed exam mode, flashcards, 8 guided walkthroughs, study map |
+| [KCNA](https://www.cncf.io/certification/kcna/) | Multiple choice | 500-question quiz with timed exam mode, flashcards, 11 guided walkthroughs, study map |
+| [KCSA](https://www.cncf.io/certification/kcsa/) | Multiple choice | 500-question quiz with timed exam mode, flashcards, 11 guided walkthroughs, study map |
 | [CKAD](https://www.cncf.io/certification/ckad/) | Hands-on | 17 graded exercises, 12 guided walkthroughs, mock exam, 500-question quiz, flashcards, study map |
 | [CKA](https://www.cncf.io/certification/cka/) | Hands-on | 19 graded exercises, 10 guided walkthroughs, mock exam, 500-question quiz, flashcards, study map |
 | [CKS](https://www.cncf.io/certification/cks/) | Hands-on | 19 graded exercises, 11 guided walkthroughs, mock exam, 500-question quiz, flashcards, study map |

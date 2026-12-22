@@ -4,7 +4,8 @@
 #   scripts/test-walkthroughs.sh walkthroughs/cka/04-why-pending.md [more.md ...]
 #
 # - The ```bash blocks of each file run in order, in one shell, so variables carry over between blocks.
-# - The namespace "walk" (and every other whole word "walk") becomes wt-<exam>-<name>, so runs do not collide.
+# - The namespace "walk" (every whole word "walk", with "_" counted as a word break, as in /var/log/pods/walk_POD_UID)
+#   becomes wt-<exam>-<name>, so runs do not collide.
 # - A block whose first line is "# on the node: ./lab node NAME" runs inside that kind node (docker exec).
 # - Lines that watch (kubectl ... -w) or need a terminal (-it) are skipped; ```text blocks are never run.
 # - Errors a walkthrough shows on purpose (Forbidden, connection refused, a Pod that cannot start) are fine. The run
@@ -41,7 +42,7 @@ to_script() { # file namespace
       first = 0
       if ($0 ~ /^kubectl .* (-w|--watch)($| )/ || $0 ~ /(^| )-it /) next
       body = body $0 "\n"
-    }' "$1" | sed -E "s/(^|[^A-Za-z0-9_])walk([^A-Za-z0-9_]|$)/\1$2\2/g; s/(^|[^A-Za-z0-9_])walk([^A-Za-z0-9_]|$)/\1$2\2/g"
+    }' "$1" | sed -E "s/(^|[^A-Za-z0-9])walk([^A-Za-z0-9]|$)/\1$2\2/g; s/(^|[^A-Za-z0-9])walk([^A-Za-z0-9]|$)/\1$2\2/g"
 }
 
 run_one() { # file
