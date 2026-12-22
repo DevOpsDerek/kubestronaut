@@ -42,10 +42,12 @@ This order is a judgement based on how the official curricula overlap, not an of
 
 1. **Test yourself first.** Run `./lab begin` on each exercise for that exam before the course. Anything you can
    already do in time, skip in the course.
-2. **Watch only what you failed**, at higher speed, and rebuild each demo in `./lab shell`.
+2. **Watch only what you failed**, at higher speed, and rebuild each demo in `./lab shell`. The
+   [walkthroughs](../walkthroughs/README.md) (`./lab walk cka`) show the same skills step by step on the lab
+   cluster, and each ends with the exercises to retry.
 3. **Work through the [priority list](common-tasks.md)** until every item is quick, without notes. Each day, run
    `./lab today cka` (or the exam you are on): its quiz drills the flags, paths and concepts you must recall
-   without searching the docs, and it points you to the next unfinished exercise.
+   without searching the docs, and it points you to the next walkthrough and the next unfinished exercise.
 4. **Run a [mock exam](../mock/README.md)**, such as `./lab mock cka`, and repeat what you miss. `./lab progress`
    says *ready to book* after two mocks in a row of 80% or more.
 5. **Simulator session 1**, about ten days before the exam. Take it seriously, then redo every question you missed.

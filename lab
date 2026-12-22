@@ -42,8 +42,8 @@ Exercises
 Study           (exam is kcna kcsa cka ckad cks or ckne)
   ./lab today [exam]       daily session: weak-spot questions, flashcards, what to do next, progress
   ./lab quiz <exam> [n]    multiple-choice practice; instead of n: weak [n], missed, exam (kcna kcsa)
-  ./lab cards <exam> [n]   flashcards (kcna kcsa); the ones you miss come back first
-  ./lab walk <exam> [list|n]  guided look at a real cluster (kcna kcsa)
+  ./lab cards <exam> [n]   flashcards; the ones you miss come back first
+  ./lab walk <exam> [list|n]  guided look at a real cluster; read one, then do its exercise
   ./lab progress [exam]    scores over time, weakest domains, and whether you are ready to book
 TXT
 }
