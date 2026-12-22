@@ -1,6 +1,6 @@
 # weight|how many tasks|domain|exercises to draw from
-25|3|Environment, configuration and security|ckad-05 ckad-07 cka-01 cks-05 cks-01
-20|2|Application design and build|ckad-01 ckad-04 cka-02
-20|3|Application deployment|ckad-03 ckad-06 ckad-08 cka-11
-20|3|Services and networking|cks-02 cka-03 cks-06 ckne-01
+25|3|Environment, configuration and security|ckad-05 ckad-07 cka-01 cks-05 cks-01 ckad-13 ckad-16
+20|2|Application design and build|ckad-01 ckad-04 cka-02 ckad-10 ckad-11 ckad-17
+20|3|Application deployment|ckad-03 ckad-06 ckad-08 cka-11 ckad-15
+20|3|Services and networking|cks-02 cka-03 cks-06 ckne-01 ckad-12 ckad-14
 15|2|Observability and maintenance|ckad-02 ckad-09

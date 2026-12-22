@@ -13,57 +13,57 @@ An exercise that covers several exams is worth doing for each of them.
 
 | Domain | Competency | Practise |
 |---|---|---|
-| **Cluster architecture, installation and configuration (25%)** | RBAC | `cka-01`, `cks-05` |
+| **Cluster architecture, installation and configuration (25%)** | RBAC and users | `cka-01`, `cks-05`, `cka-14` (client certificates and kubeconfig) |
 | | Prepare infrastructure; create clusters with kubeadm | **Not covered.** Needs virtual machines: [kubeadm guide](https://kubernetes.io/docs/setup/production-environment/tools/kubeadm/) or a hosted playground |
-| | Manage the cluster lifecycle | `cka-05`. Upgrades: **not covered**, as above |
+| | Manage the cluster lifecycle | `cka-05`, `cka-16` (drain a node). Upgrades: **not covered**, as above |
 | | Highly available control plane | **Not covered**, as above |
-| | Helm and Kustomize | `ckad-06`, `ckne-08` |
+| | Helm and Kustomize | `cka-12`, `ckad-15`, `ckad-06` |
 | | CNI, CSI and CRI | Try it: `LOCAL_CNI=none ./lab up local`, then install a CNI |
-| | CRDs and operators | Try it: `./lab addon cert-manager`, then create an Issuer and a Certificate |
+| | CRDs and operators | `cka-13`. Also try `./lab addon cert-manager`, then create an Issuer and a Certificate |
 | **Workloads and scheduling (15%)** | Rolling updates and rollbacks | `cka-11`, `ckad-03` |
 | | ConfigMaps and Secrets | `ckad-05` |
 | | Autoscaling | `cka-08` |
 | | Self-healing deployments | `ckad-02` |
 | | Pod admission and scheduling | `cka-09` |
 | **Services and networking (20%)** | Pod connectivity | `ckne-05`, `ckne-09` |
-| | Network policies | `cks-02` |
+| | Network policies | `cks-02`, `ckad-14` |
 | | Service types and endpoints | `cka-03`, `ckne-01` |
 | | Gateway API | `cka-04`, `ckne-03`, `ckne-04` |
-| | Ingress | `cks-06` |
+| | Ingress | `ckad-12`, `cks-06` |
 | | CoreDNS | `ckne-02` |
-| **Storage (10%)** | Storage classes and dynamic provisioning | `cka-02` |
-| | Volume types, access modes, reclaim policies | `cka-10` |
+| **Storage (10%)** | Storage classes and dynamic provisioning | `cka-02`, `cka-19` |
+| | Volume types, access modes, reclaim policies | `cka-10`, `cka-19` |
 | | Persistent volumes and claims | `cka-02` |
 | **Troubleshooting (30%)** | Clusters and nodes | `cka-06` |
-| | Cluster components | `cka-07` |
+| | Cluster components | `cka-07`, `cka-17` |
 | | Resource usage | `cka-08`. Try it: `kubectl top pods -A --sort-by=memory` |
-| | Container output streams | `ckad-01` |
-| | Services and networking | `cka-03`, `ckne-01` |
+| | Container output streams, failing Pods | `ckad-01`, `cka-18` |
+| | Services and networking | `cka-03`, `cka-15`, `ckne-01` |
 
 ## CKAD
 
 | Domain | Competency | Practise |
 |---|---|---|
-| **Application design and build (20%)** | Build and modify container images | **Not covered.** Practise with `docker build`; the exam may use other tools |
-| | Choose the right workload resource | `ckad-04` |
-| | Multi-container Pods | `ckad-01` |
+| **Application design and build (20%)** | Build and modify container images | `ckad-17` (local only; the exam may use Podman instead of Docker) |
+| | Choose the right workload resource | `ckad-04`, `ckad-10` |
+| | Multi-container Pods | `ckad-01`, `ckad-11` |
 | | Persistent and ephemeral volumes | `cka-02`, `ckad-01` |
 | **Application deployment (20%)** | Blue/green and canary | `ckad-03`, `ckad-08`, `ckne-04` |
 | | Rolling updates | `cka-11` |
-| | Helm | `ckne-08`. Try it: install any chart, change a value, roll back |
+| | Helm | `ckad-15`, `cka-12` |
 | | Kustomize | `ckad-06` |
 | **Observability and maintenance (15%)** | API deprecations | `ckad-09`. Also read the [deprecation guide](https://kubernetes.io/docs/reference/using-api/deprecation-guide/) |
 | | Probes and health checks | `ckad-02`, `ckne-01` |
 | | CLI monitoring, logs, debugging | `ckad-01`, `cka-03` |
-| **Environment, configuration and security (25%)** | CRDs and operators | Try it: `./lab addon cert-manager` |
+| **Environment, configuration and security (25%)** | CRDs and operators | `cka-13` |
 | | Authentication, authorization, admission | `cka-01`, `cks-07` |
 | | Requests, limits and quotas | `ckad-02`, `ckad-07` |
 | | ConfigMaps and Secrets | `ckad-05` |
-| | ServiceAccounts | `cks-05` |
-| | Application security | `ckad-05`, `cks-01` |
-| **Services and networking (20%)** | NetworkPolicies | `cks-02` |
+| | ServiceAccounts | `cks-05`, `ckad-16` |
+| | Application security | `ckad-13`, `ckad-05`, `cks-01` |
+| **Services and networking (20%)** | NetworkPolicies | `ckad-14`, `cks-02` |
 | | Services | `cka-03`, `ckne-01` |
-| | Ingress | `cks-06` |
+| | Ingress | `ckad-12`, `cks-06` |
 
 ## CKS
 
