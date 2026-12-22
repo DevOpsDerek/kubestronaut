@@ -85,6 +85,7 @@ Check yourself:
 3. A container crashes the moment it starts. How do you get a shell in it to look around?
 4. How do you reach a Pod's port 8080 from your laptop without creating a Service?
 
-Then practise: `./lab begin cka-03` (a broken application) and `cka-18` (find why Pods will not start).
+Then practise: `./lab begin cka-03` (a broken application), `cka-18` (find why Pods will not start) and `ckad-18`
+(find the busiest and the failing Pod).
 
 Clean up: `kubectl delete namespace walk`
