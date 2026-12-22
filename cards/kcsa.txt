@@ -98,3 +98,11 @@ Signs ServiceAccount tokens|API server's service account signing key
 Least privilege|Only the permissions needed, nothing more
 Defence in depth|Several independent layers of controls
 Zero trust|No implicit trust from network location
+In-process CEL rules that change objects|MutatingAdmissionPolicy + Binding
+Webhook failurePolicy that fails open|Ignore: a down webhook lets everything through
+Admission never sees ...|Reads: get, list and watch are decided by authorization alone
+Bypass paths in a webhook configuration|namespaceSelector and objectSelector exemptions a user can label their way into
+See what admission would change|kubectl create or run with --dry-run=server -o yaml (runs admission, saves nothing)
+etcd trusts which CA?|Its own etcd CA, not the cluster CA
+Each controller with its own narrow identity|--use-service-account-credentials=true on the controller manager
+Benchmark finding for a component you do not run|Not applicable: record an exception and the reason

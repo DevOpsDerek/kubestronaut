@@ -102,3 +102,13 @@ Kubernetes means ...|Helmsman or pilot (Greek); K8s
 Isolation in containers|Linux namespaces (what you see) and cgroups (what you use)
 Image identified exactly by|Digest (sha256:...)
 Default pull policy for :latest|Always
+Metric that only goes up|Counter (requests served, CPU seconds)
+Metric that goes up and down|Gauge (memory in use, queue length)
+Histogram metric|Counts observations in buckets, such as request durations
+Short jobs and Prometheus|They push to a Pushgateway, which Prometheus scrapes
+Where a container should write its logs|stdout and stderr
+Container log files on a node|/var/log/pods (symlinks in /var/log/containers), deleted with the Pod
+How long events are kept|About an hour by default
+Drift|A live change that is not in Git; the next GitOps sync undoes it
+Show drift from a manifest|kubectl diff -f FILE (exit code 1 when there are differences)
+Roll back in GitOps|git revert the commit and let the agent sync
