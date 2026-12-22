@@ -66,7 +66,8 @@ These are multiple choice, 90 minutes, with nothing to look up, so recall matter
 3. **Every day: `./lab today`.** About 20 minutes: a quiz that starts with what you got wrong and your weakest
    domains, ten flashcards, and the next [walkthrough](../walkthroughs/README.md) to try on the cluster.
 4. **See it for real.** The walkthroughs show each idea working on a cluster in a few commands, which makes the
-   theory stick and gives you a head start on CKA. The [curriculum map](curriculum.md#kcna) lists exercises too.
+   theory stick and gives you a head start on CKA. The [curriculum map](curriculum.md#kcna) lists the walkthroughs
+   and exercises for each domain.
 5. **Every few days: `./lab quiz kcna exam`**, then `./lab progress kcna`.
 6. **Book the exam** when `./lab progress` says *ready to book* (three exam-mode scores of 85% or more in a row).
    Then switch focus with `./lab today kcsa` and repeat.
