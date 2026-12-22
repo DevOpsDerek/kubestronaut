@@ -51,4 +51,7 @@ Check yourself:
 2. If `stranger` needed access too, what is the smallest change to the policy?
 3. Where would you see the drop if the policy were an egress policy on `stranger` instead?
 
+Then practise: `./lab begin ckne-09` (find dropped traffic with Hubble), `./lab begin ckne-13` (a policy that allows
+too much) and `./lab begin ckne-18` (a cluster-wide policy).
+
 Clean up: `kubectl delete namespace walk`
