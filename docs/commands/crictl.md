@@ -4,7 +4,7 @@
 the same interface the kubelet uses. Use it **on a node** when `kubectl` cannot help: the API server is down, a
 static Pod will not start, or you need a container's process ID. Used in the CKA and CKS.
 
-Get onto a node first: `ssh NODE` in the exam, or `docker exec -it kubestronaut-control-plane bash` in this lab.
+Get onto a node first: `ssh NODE` in the exam, or `./lab node kubestronaut-control-plane` in this lab.
 Most commands need root (`sudo -i`).
 
 ## Containers and Pods

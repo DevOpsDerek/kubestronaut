@@ -1,7 +1,7 @@
 # CKAD cheat sheet
 
 Hands-on. Domains: design and build 20%, deployment 20%, observability 15%, environment, configuration and
-security 25%, networking 20%. Practise: `./lab list ckad`
+security 25%, networking 20%. Practise: `./lab list ckad`, walkthroughs `./lab walk ckad`
 
 ## Speed
 

@@ -1,7 +1,7 @@
 # CKNE cheat sheet
 
 Hands-on. Domains: Services and DNS 25%, network security 25%, traffic management 20%, CNI 15%, observability
-15%. Practise: `./lab list ckne`.
+15%. Practise: `./lab list ckne`, walkthroughs `./lab walk ckne`.
 
 The curriculum names few products, but public accounts of the exam centre on Cilium, Istio and the Gateway API.
 

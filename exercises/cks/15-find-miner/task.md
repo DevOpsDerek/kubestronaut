@@ -13,5 +13,5 @@ you which: find it from the running processes.
    `kubectl -n cks-15 create configmap answer --from-literal=deployment=<name>`
 2. Scale only that Deployment to 0. Leave the others running.
 
-Ways in: `ps` on the nodes (`docker exec -it kubestronaut-worker bash`, then `ps -eo pid,comm | grep xmrig`
+Ways in: `ps` on the nodes (`./lab node kubestronaut-worker`, then `ps -eo pid,comm | grep xmrig`
 and `crictl ps` / `crictl inspect`), or `kubectl exec` into each Pod and run `ps`.

@@ -1,7 +1,7 @@
 # KCSA cheat sheet
 
 Multiple choice. Domains: overview 14%, component security 22%, fundamentals 22%, threat model 16%, platform
-16%, compliance 10%. Practise: `./lab quiz kcsa`
+16%, compliance 10%. Practise: `./lab quiz kcsa`, walkthroughs `./lab walk kcsa`
 
 ## The 4Cs, outside in
 
