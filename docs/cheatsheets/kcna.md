@@ -1,7 +1,7 @@
 # KCNA cheat sheet
 
 Multiple choice. Domains: fundamentals 44%, orchestration 28%, delivery 16%, architecture 12%.
-Practise: `./lab quiz kcna`
+Practise: `./lab quiz kcna`, walkthroughs `./lab walk kcna`
 
 ## Cluster components
 

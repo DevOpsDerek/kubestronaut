@@ -153,7 +153,7 @@ Find a field's exact name and nesting with `kubectl explain`, not by guessing.
 | Command | What it does |
 |---|---|
 | `kubectl apply -f file.yaml` | Creates or updates objects to match the file. Re-running it is safe. `-f dir/` applies every file in a folder; `-f URL` works too. |
-| `kubectl apply -k dir/` | Builds a Kustomize folder (its `kustomization.yaml`) and applies the result. `kubectl kustomize dir/` prints what it would apply. |
+| `kubectl apply -k dir/` | Builds a Kustomize folder (its `kustomization.yaml`) and applies the result. `kubectl kustomize dir/` prints what it would apply. See the [Kustomize guide](kustomize.md). |
 | `kubectl create -f file.yaml` | Creates only. Fails if the object already exists. |
 | `kubectl replace -f file.yaml` | Replaces the whole object with the file. `--force` deletes it and creates it again: needed for fields that cannot be changed in place, such as most of a Pod's spec. |
 | `kubectl edit deploy web` | Opens the live object in your editor (`$KUBE_EDITOR` or `$EDITOR`). Changes apply when you save. If the change is rejected, kubectl saves your edit to a file under `/tmp` and prints the path: `kubectl replace --force -f` that file. |
@@ -242,7 +242,7 @@ Control plane components on kubeadm clusters are static Pods: change them by edi
 | `kubectl wait --for=condition=Ready pod/web --timeout=60s` | Blocks until a condition is true. Also `--for=condition=Available deploy/web`, `--for=condition=Complete job/x`, `--for=delete pod/web`, or `--for=jsonpath='{.status.phase}'=Running`. |
 | `kubectl diff -f file.yaml` | Shows what `apply` would change, without changing anything. |
 | `kubectl get pods -o json \| jq '...'` | Anything jsonpath cannot do (counting, complex filters) is easy in `jq`. |
-| `kubectl proxy` | Serves the API on `localhost:8001` with your credentials, for `curl`. Never bind it to `0.0.0.0`. |
+| `kubectl proxy` | Serves the API on `localhost:8001` with your credentials, for `curl`. Never bind it to `0.0.0.0`. See [the API without kubectl](api-access.md). |
 | `kubectl plugin list` | Lists plugins (`kubectl-*` programs on your PATH). |
 
 ## 13. Exam habits

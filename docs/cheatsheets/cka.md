@@ -1,7 +1,8 @@
 # CKA cheat sheet
 
 Hands-on. Domains: troubleshooting 30%, architecture and installation 25%, networking 20%, workloads 15%,
-storage 10%. Practise: `./lab list cka`. See the [CKAD sheet](ckad.md) for `kubectl` speed and workloads.
+storage 10%. Practise: `./lab list cka`, walkthroughs `./lab walk cka`. See the [CKAD sheet](ckad.md) for `kubectl`
+speed and workloads.
 
 ## Where things are
 

@@ -1,7 +1,8 @@
 # CKS cheat sheet
 
 Hands-on; you need to have passed CKA. Domains: microservice vulnerabilities 20%, supply chain 20%, monitoring and
-runtime 20%, cluster setup 15%, cluster hardening 15%, system hardening 10%. Practise: `./lab list cks`
+runtime 20%, cluster setup 15%, cluster hardening 15%, system hardening 10%. Practise: `./lab list cks`, walkthroughs
+`./lab walk cks`; node commands are in the [host hardening guide](../commands/host-hardening.md).
 
 ## Editing the API server safely
 
