@@ -1,0 +1,16 @@
+name: New content or feature
+description: Suggest a lab, questions on a topic, a walkthrough or a feature.
+labels: [enhancement]
+body:
+  - type: dropdown
+    id: exam
+    attributes:
+      label: Exam
+      multiple: true
+      options: [KCNA, KCSA, CKA, CKAD, CKS, CKNE, All]
+  - type: textarea
+    id: idea
+    attributes:
+      label: Idea
+      description: Which curriculum topic it covers, and what you would practise.
+    validations: { required: true }

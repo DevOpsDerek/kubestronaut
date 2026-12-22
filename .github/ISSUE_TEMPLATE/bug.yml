@@ -1,0 +1,28 @@
+name: Something does not work
+description: A lab command, exercise check, cluster setup or workflow fails.
+labels: [bug]
+body:
+  - type: input
+    id: command
+    attributes:
+      label: Command
+      placeholder: ./lab begin cka-17
+    validations: { required: true }
+  - type: dropdown
+    id: target
+    attributes:
+      label: Target
+      options: [local (kind), AKS, not cluster related]
+    validations: { required: true }
+  - type: textarea
+    id: output
+    attributes:
+      label: What happened
+      description: The output, and the log from .state/ if there is one. Remove anything private first.
+      render: text
+    validations: { required: true }
+  - type: input
+    id: env
+    attributes:
+      label: Environment
+      placeholder: macOS 15 / Docker Desktop 4.40 / 16 GB, or Ubuntu 24.04

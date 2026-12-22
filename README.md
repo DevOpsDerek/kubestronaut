@@ -1,5 +1,8 @@
 # Kubestronaut lab
 
+[![ci](https://github.com/DevOpsDerek/kubestronaut/actions/workflows/ci.yaml/badge.svg)](https://github.com/DevOpsDerek/kubestronaut/actions/workflows/ci.yaml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 A place to practise for the Kubestronaut exams on a real Kubernetes cluster, either on your own machine
 (free) or on Azure Kubernetes Service (paid by the hour). Both run the same components, so you can switch
 between them, delete the cluster when you finish, and recreate it with one command.
@@ -10,7 +13,7 @@ between them, delete the cluster when you finish, and recreate it with one comma
 | [KCSA](https://www.cncf.io/certification/kcsa/) | Multiple choice | 500-question quiz with timed exam mode, flashcards, 8 guided walkthroughs, study map |
 | [CKAD](https://www.cncf.io/certification/ckad/) | Hands-on | 17 graded exercises, mock exam, 500-question quiz, flashcards, study map |
 | [CKA](https://www.cncf.io/certification/cka/) | Hands-on | 19 graded exercises, mock exam, 500-question quiz, flashcards, study map |
-| [CKS](https://www.cncf.io/certification/cks/) | Hands-on | 12 graded exercises, mock exam, 500-question quiz, flashcards, study map |
+| [CKS](https://www.cncf.io/certification/cks/) | Hands-on | 19 graded exercises, mock exam, 500-question quiz, flashcards, study map |
 | [CKNE](https://training.linuxfoundation.org/certification/certified-kubernetes-network-engineer-ckne/) | Hands-on | 14 graded exercises, mock exam, 500-question quiz, flashcards, study map |
 
 > **CKNE becomes a requirement for Kubestronaut status on 15 February 2027**
@@ -156,6 +159,8 @@ Details: [quiz/README.md](quiz/README.md), [cards/README.md](cards/README.md) an
 - [docs/common-tasks.md](docs/common-tasks.md) lists the kinds of task to expect in each exam, by priority, with
   target times.
 - [docs/cheatsheets/](docs/cheatsheets/README.md) has one revision sheet per exam.
+- [docs/commands/](docs/commands/README.md) explains the commands you type in the exams: `kubectl`, `crictl`,
+  `etcdctl`, `helm`, `kubeadm`, `openssl`, Linux and networking tools, and more.
 - [docs/resources.md](docs/resources.md) lists other free material, with notes on what to trust.
 - [notes/](notes/README.md) is for your own course tracker and notes.
 
@@ -224,10 +229,10 @@ mock/               blueprints for the hands-on mock exams
 quiz/               multiple-choice questions, 500 per exam
 cards/              flashcards
 walkthroughs/       guided tours of concepts on the cluster
-docs/               study plan, common tasks, curriculum map, cheat sheets
+docs/               study plan, common tasks, curriculum map, cheat sheets, command guides
 notes/              your notes and course tracker
 scripts/            the code behind ./lab, and the GitHub setup
-.github/            CI, the AKS workflow and Dependabot
+.github/            CI, the AKS workflow, Dependabot, templates and CODEOWNERS
 ```
 
 `.kube/` (credentials), `.state/` (your progress), `work/` and `lab.env` stay on your machine and are not
@@ -238,3 +243,15 @@ cluster exists**, because `./lab down aks` needs it.
 
 The exercises and questions here are original. Everyone who takes a CNCF exam agrees not to share its
 content, so please do not add real exam questions, or paid course material, to this repo.
+
+## Contributing
+
+Corrections, questions, labs and walkthroughs are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first:
+changes go in through pull requests, CI must pass, and a maintainer must approve. Report security problems
+privately: see [SECURITY.md](SECURITY.md).
+
+## Licence and trademarks
+
+The code and content are under the [MIT licence](LICENSE). This is an independent study project, not affiliated
+with or endorsed by the Cloud Native Computing Foundation or the Linux Foundation. Kubestronaut, KCNA, KCSA, CKA,
+CKAD, CKS and CKNE are their trademarks, used here only to name the exams.

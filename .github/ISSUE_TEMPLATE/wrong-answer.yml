@@ -1,0 +1,21 @@
+name: Wrong answer or explanation
+description: A quiz question, flashcard, exercise or doc says something incorrect.
+labels: [content, correction]
+body:
+  - type: input
+    id: where
+    attributes:
+      label: Where
+      description: File and line, exercise ID, or the start of the question.
+      placeholder: quiz/cka.txt line 214, or cka-11
+    validations: { required: true }
+  - type: textarea
+    id: wrong
+    attributes:
+      label: What is wrong, and what is right
+    validations: { required: true }
+  - type: input
+    id: source
+    attributes:
+      label: Source
+      description: A link to the Kubernetes docs (or other official docs) that supports the correction.
