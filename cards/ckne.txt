@@ -61,3 +61,46 @@ CNI config and binaries|/etc/cni/net.d and /opt/cni/bin
 Enter a Pod's network namespace|nsenter -t PID -n (PID from crictl inspect)
 MTU problem symptom|Small requests work, large transfers hang
 Debug network in a Pod|kubectl debug -it POD --image=nicolaka/netshoot
+Cilium identity|A number for a set of security-relevant labels; policies match identities, not IPs
+Identity of traffic from outside the cluster|reserved:world
+Cilium reserved identities|host, world, unmanaged, health, init, remote-node, kube-apiserver, ingress
+Cilium ipcache|Maps each IP to its identity and hosting node: cilium-dbg bpf ipcache list
+Relabel a Pod: policy effect|Its identity changes, and policies follow after a short delay
+Cilium tunnel protocols|VXLAN on UDP 8472 or Geneve on UDP 6081
+Native routing needs|A network (or BGP) that routes Pod CIDRs; routing-mode=native and ipv4-native-routing-cidr
+Cilium IPAM modes|cluster-pool (operator assigns node CIDRs), kubernetes (Node.spec.podCIDR), cloud modes such as ENI and Azure
+Node Pod CIDR in cluster-pool mode|The CiliumNode object: spec.ipam.podCIDRs
+Masquerading|Traffic leaving the cluster is SNATed to the node IP (BPF masquerading replaces iptables)
+Check kube-proxy replacement|cilium-dbg status, the KubeProxyReplacement line
+BPF load-balancer table|cilium-dbg bpf lb list
+Connection tracking table (Cilium)|cilium-dbg bpf ct list global
+NAT table (Cilium)|cilium-dbg bpf nat list
+externalTrafficPolicy: Local trade-off|Keeps the client IP; nodes without a ready Pod refuse the traffic and fail LB health checks
+externalTrafficPolicy: Cluster|Any node forwards; the client IP is SNATed when the Pod is on another node
+internalTrafficPolicy: Local|In-cluster clients reach only Pods on their own node; none there means no answer
+ClientIP session affinity timeout|sessionAffinityConfig.clientIP.timeoutSeconds, default 10800 (3 hours)
+EndpointSlice conditions|ready, serving, terminating
+Readiness gates|spec.readinessGates: an extra condition a controller must set before the Pod is Ready
+Search path for a Pod in namespace shop|shop.svc.cluster.local svc.cluster.local cluster.local
+Why ndots 5 costs lookups|Names with fewer than 5 dots try every search domain first; end a name with a dot to skip that
+NodeLocal DNSCache|A DNS cache DaemonSet on every node, usually at 169.254.20.10
+CoreDNS plugin that answers for Services|kubernetes (zone cluster.local)
+Cilium matchPattern "*.example.com"|Matches exactly one label in place of *; "**.example.com" matches one or more
+Lookup refused by a Cilium DNS rule|The DNS proxy answers REFUSED
+Cilium HTTP path matching|A regular expression that must match the whole path
+L7 deny vs L3/L4 deny|L7: HTTP 403 Access denied from the proxy; L3/L4: packets dropped, the client times out
+Hubble verdicts|FORWARDED, DROPPED, ERROR, AUDIT, REDIRECTED, TRACED, TRANSLATED
+Follow flows for one Pod|hubble observe -f --pod NS/NAME
+Gateway API roles|GatewayClass: infrastructure provider; Gateway: cluster operator; Routes: app developers
+Which namespaces may attach routes|listeners[].allowedRoutes.namespaces.from: Same, All or Selector
+HTTPRoute match precedence|Exact path, then longest prefix, then method, header and query matches
+Route by header|matches with headers name and value in an HTTPRoute rule
+gRPC routing|GRPCRoute, matching service and method
+TLS passthrough|A TLS listener with mode Passthrough, and a TLSRoute
+Cilium BGP objects|CiliumBGPClusterConfig, CiliumBGPPeerConfig, CiliumBGPAdvertisement
+ClusterMesh global Service|annotation service.cilium.io/global: "true" on the same Service in each cluster
+VXLAN MTU overhead|50 bytes: 1450 on a 1500 network
+Find a Pod's veth on the node|cat /sys/class/net/eth0/iflink in the Pod, then ip -o link on the node and find that index
+Cilium policy enforcement modes|default (enforce once a policy selects the endpoint), always, never
+Istio ambient data plane|ztunnel on each node for L4 and mTLS; waypoint proxies for L7
+Where plain NetworkPolicy falls short|No DNS names, no L7, no logging, no cluster-wide or deny rules: use CNI policies

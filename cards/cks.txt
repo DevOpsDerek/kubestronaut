@@ -48,3 +48,54 @@ Cilium node-to-node encryption|encryption.enabled=true, encryption.type=wireguar
 Restrict registries|Admission policy (Kyverno, Gatekeeper or ValidatingAdmissionPolicy) on image prefix
 Isolate a compromised Pod|Deny-all NetworkPolicy matching its labels; keep it for evidence
 Static Pod changes take effect|When the kubelet sees the file change; back up outside the manifests folder
+Pod Security modes|enforce rejects, audit annotates the audit log, warn shows the user a warning
+Pin the Pod Security version|pod-security.kubernetes.io/enforce-version: v1.37
+Try a Pod Security level first|kubectl label --dry-run=server --overwrite ns NS pod-security.kubernetes.io/enforce=restricted
+Pod Security exemptions|The API server's AdmissionConfiguration: usernames, runtimeClasses, namespaces
+Baseline forbids|privileged, host namespaces, hostPath, hostPort, and capabilities beyond the default set
+ValidatingAdmissionPolicy needs|A ValidatingAdmissionPolicyBinding that names it and sets validationActions
+ValidatingAdmissionPolicy actions|Deny, Warn, Audit
+CEL: check every container|object.spec.containers.all(c, CONDITION)
+seccomp for every container on a node|seccompDefault: true in the kubelet config (RuntimeDefault when a Pod sets none)
+localhostProfile path is relative to|/var/lib/kubelet/seccomp (for example profiles/audit.json)
+Drop all capabilities but one|capabilities drop: [ALL], add: [NET_BIND_SERVICE]
+Block setuid privilege gains|allowPrivilegeEscalation: false
+runAsNonRoot effect|The kubelet refuses to start a container whose user is UID 0
+Pod vs container securityContext|The container's settings override the Pod's for that container
+Why Secrets as files beat env vars|env vars show up in /proc/PID/environ, child processes and crash dumps
+list or watch on Secrets returns|The values too, not just the names
+Secret values in an annotation|kubectl apply keeps the whole object in kubectl.kubernetes.io/last-applied-configuration
+Indirect Secret access|Anyone who can create Pods in a namespace can mount any Secret in it
+Stop token automount for a ServiceAccount|automountServiceAccountToken: false on the ServiceAccount (a Pod can still opt in)
+Short-lived ServiceAccount token|kubectl create token SA --duration=10m
+Long-lived token (avoid)|A Secret of type kubernetes.io/service-account-token annotated kubernetes.io/service-account.name
+Audit log: request made with --as|user is the real caller; impersonatedUser is who they acted as
+Audit stage to drop|omitStages: [RequestReceived]
+Turn on audit logging (kubeadm)|Flags plus hostPath volumes for the policy file and log folder in the kube-apiserver manifest
+Kubelet API port|10250 (authenticated and authorized); 10255 is the old read-only port
+etcd client access|--client-cert-auth=true with its own CA, listening on localhost and the node IP only
+Turn profiling off|--profiling=false on the API server, controller manager and scheduler
+Trivy: only fixable vulnerabilities|trivy image --ignore-unfixed IMG
+Trivy: make an SBOM|trivy image --format cyclonedx --output sbom.json IMG
+Trivy: scan an SBOM|trivy sbom sbom.json
+Dockerfile: non-root user|USER 10001 (numeric, so runAsNonRoot can verify it)
+Dockerfile: small final image|Multi-stage build; copy only the binary into distroless or scratch
+Digest a Pod actually runs|kubectl get pod NAME -o jsonpath='{.status.containerStatuses[0].imageID}'
+Falco rule fields|rule, desc, condition, output, priority (plus lists and macros)
+Falco: shell started in a container|spawned_process and container and proc.name in (shell_binaries)
+From a PID to its Pod|/proc/PID/cgroup gives the container ID; crictl ps --id ID shows the Pod
+Unneeded service on a node|ss -tlnp to find it, systemctl disable --now NAME, then remove the package
+Blacklist a kernel module|blacklist NAME in a file in /etc/modprobe.d
+Allow-list images at admission|ImagePolicyWebhook, a ValidatingAdmissionPolicy on image prefixes, or Kyverno or Gatekeeper
+Egress default deny that keeps DNS|policyTypes [Egress] with one rule allowing port 53 UDP and TCP to kube-dns
+NodeRestriction stops a kubelet from|Changing other Nodes and their Pods, and setting node-restriction.kubernetes.io/ labels
+Kubelet client certificate identity|CN=system:node:NODENAME, O=system:nodes
+Who can mint ServiceAccount tokens offline|Anyone with the key in the API server's --service-account-signing-key-file
+AppArmor modes|enforce blocks and logs; complain only logs (aa-status lists profiles by mode)
+AppArmor profile missing on the node|The container does not start: load the profile on every node the Pod can land on
+Pod-to-Pod encryption without sidecars|Cilium WireGuard or IPsec between nodes, or Istio ambient mode (ztunnel)
+Scan the whole cluster continuously|Trivy Operator: VulnerabilityReports and ConfigAuditReports for each workload
+Stop traffic hijacking with externalIPs|The DenyServiceExternalIPs admission plugin
+Force a registry check on every Pod start|The AlwaysPullImages admission plugin (no reusing another tenant's cached private image)
+Encrypted Secret in etcd starts with|k8s:enc:aescbc:v1:KEYNAME: for aescbc (k8s:enc:kms:v2: for KMS); readable text means not encrypted
+seccomp profile actions|SCMP_ACT_ALLOW, SCMP_ACT_ERRNO (the call fails), SCMP_ACT_LOG, SCMP_ACT_KILL
