@@ -104,7 +104,7 @@ Multiple choice, 90 minutes, nothing may be opened. Kubernetes fundamentals are 
 - The three kinds of autoscaling
 - CNCF project stages and community roles
 
-Practise: `./lab quiz kcna exam` and the [cheat sheet](cheatsheets/kcna.md).
+Practise: `./lab quiz kcna exam`, the walkthroughs (`./lab walk kcna`) and the [cheat sheet](cheatsheets/kcna.md).
 
 ## KCSA
 
@@ -112,7 +112,8 @@ Multiple choice, 90 minutes, nothing may be opened. Topics worth being sure of:
 
 - The 4Cs and shared responsibility
 - How to secure etcd, the kubelet and the API server
-- Order of authentication, authorization and admission
+- Order of authentication, authorization and admission; which admission plugins are on, and the risks of webhooks
+- The cluster PKI: why etcd has its own CA, and what the Node authorizer and NodeRestriction stop
 - The three Pod Security Standards and three modes
 - Audit levels
 - Default behaviour of NetworkPolicy
@@ -120,4 +121,4 @@ Multiple choice, 90 minutes, nothing may be opened. Topics worth being sure of:
 - SBOM, signing and SLSA: what each does and does not prove
 - What the CIS benchmark and the NIST guides are for
 
-Practise: `./lab quiz kcsa exam` and the [cheat sheet](cheatsheets/kcsa.md).
+Practise: `./lab quiz kcsa exam`, the walkthroughs (`./lab walk kcsa`) and the [cheat sheet](cheatsheets/kcsa.md).

@@ -52,6 +52,7 @@ readlink "/proc/$PID/ns/net" /proc/1/ns/net      # different numbers: a network 
 | `mnt` | file system mounts (the image becomes its root) |
 | `uts` | host name |
 | `ipc` | shared memory |
+| `cgroup` | view of the cgroup tree: its own cgroup looks like the root |
 | `user` (optional) | user IDs: root inside can be an ordinary user outside |
 
 **Control groups (cgroups)** decide how much it may use. The Pod's limits are written into the cgroup files:
@@ -94,6 +95,6 @@ Check yourself:
 1. Which kernel feature gives a container its own process numbers, and which one limits its memory?
 2. Two containers in the same Pod can reach each other on `localhost`. Which namespace do they share?
 3. What happens to a container that goes over its memory limit, and to one that wants more CPU than its limit?
-4. Name the three layers between the kubelet and a running process on this node.
+4. What sits between the kubelet and the nginx process on this node, in order?
 
 Clean up: `kubectl delete namespace walk`
