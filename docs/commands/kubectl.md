@@ -98,6 +98,24 @@ Example: write the names of all Pods on node `worker1` to a file.
 k get pods -A --field-selector spec.nodeName=worker1 -o custom-columns=NS:.metadata.namespace,NAME:.metadata.name --no-headers > /opt/pods.txt
 ```
 
+### JSONPath traps
+
+Three of these fail silently: the command prints nothing and exits 0, so check the output before you write it to a
+file.
+
+| Trap | What happens | Do this instead |
+|---|---|---|
+| A label or annotation key with dots: `{.metadata.labels.kubernetes.io/hostname}` | Prints nothing | Escape the dots: `{.metadata.labels.kubernetes\.io/hostname}` |
+| `{.items[0].metadata.name}` on `k get node NAME` | Prints nothing: one object has no `items` | `{.metadata.name}` for one object; `.items[...]` only for lists |
+| A misspelt field such as `{.spec.nodename}` | Prints nothing | `--allow-missing-template-keys=false` turns it into an error; `k explain` gives the right spelling |
+| Two conditions: `[?(@.type=="Ready" && @.status=="True")]` | Error: `&&` is not supported | One condition per filter, or use `jq` |
+| A regex: `[?(@.metadata.name=~/^web/)]` | Error: no regex | `jq -r '.items[] \| select(.metadata.name \| test("^web")) \| .metadata.name'`, or `grep` the output |
+| Counting: `{.items.length}` | Prints nothing | `--no-headers`, piped into `wc -l`, or `jq '.items \| length'` |
+| `{.items[*].metadata.name}` | All names on one line, separated by spaces | `{range .items[*]}{.metadata.name}{"\n"}{end}` for one per line |
+
+`-o jsonpath-as-json='{.items[*].metadata.name}'` prints the same selection as a JSON array. `--sort-by` takes
+the same paths, with or without braces: `--sort-by=.status.containerStatuses[0].restartCount`.
+
 ## 5. Create things quickly
 
 Imperative commands create an object in one line. They are much faster than writing YAML and cannot have
