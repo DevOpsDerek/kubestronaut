@@ -51,4 +51,7 @@ Check yourself:
 2. Which object would you look at first if a Service answered with "connection refused"? And for a timeout?
 3. What would `kubectl -n walk rollout undo deployment/web` do here?
 
+Then practise: `./lab begin ckne-01` (a Service with no endpoints), `./lab begin ckne-11` (a Service without a
+selector) and `./lab begin ckne-16` (affinity and source IP).
+
 Clean up: `kubectl delete namespace walk`

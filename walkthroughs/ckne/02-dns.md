@@ -57,4 +57,7 @@ Check yourself:
 2. What is the difference between NXDOMAIN and a timeout, and what does each suggest?
 3. You added a default-deny egress policy and every name lookup now fails. Which rule is missing?
 
+Then practise: `./lab begin ckne-02` (customize CoreDNS), `./lab begin ckne-15` (stable DNS names for StatefulSet
+Pods) and `./lab begin ckne-19` (a failing DNS lookup in Hubble).
+
 Clean up: `kubectl delete namespace walk`

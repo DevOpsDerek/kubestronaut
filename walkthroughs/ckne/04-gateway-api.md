@@ -65,4 +65,7 @@ Check yourself:
 3. The route is in `walk` but the Gateway is in `traefik`. What on the Gateway allows that? And what would you
    need if the route pointed to a Service in a third namespace?
 
+Then practise: `./lab begin ckne-04` (weighted and header-based routing), `./lab begin ckne-21` (route by header and
+path), `./lab begin ckne-14` (redirects, rewrites and headers) and `./lab begin ckne-03` (TLS on a Gateway).
+
 Clean up: `kubectl delete namespace walk`
