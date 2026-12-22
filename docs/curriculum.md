@@ -98,26 +98,26 @@ An exercise that covers several exams is worth doing for each of them.
 | Domain | Competency | Practise |
 |---|---|---|
 | **Core infrastructure and CNI (15%)** | Install and configure CNI plugins | Try it: `LOCAL_CNI=none ./lab up local`, then install Cilium by hand |
-| | IPAM and Pod CIDRs | Try it: `kubectl get ciliumnodes -o yaml` and compare each node's `podCIDRs` |
+| | IPAM and Pod CIDRs | `ckne-20` (Cilium's Pod CIDR, MTU and tunnel device) |
 | | Linux tools for packets | Try it: `kubectl debug` with the `nicolaka/netshoot` image, then `tcpdump`, `ip route` |
 | | Pod connectivity | `ckne-05`, `ckne-09` |
 | | Multi-interface Pods | `ckne-07` |
-| **Service networking and DNS (25%)** | L4 Services and endpoint availability | `ckne-01`, `ckne-11` |
+| **Service networking and DNS (25%)** | L4 Services and endpoint availability | `ckne-01`, `ckne-11`, `ckne-16` (session affinity, traffic policy) |
 | | kube-proxy and alternatives | Try it: compare `LOCAL_CNI=kindnet` (`iptables-save` on a node) with Cilium (`cilium-dbg service list`) |
-| | CoreDNS | `ckne-02` |
+| | CoreDNS and Pod DNS names | `ckne-02`, `ckne-15` (headless Services and StatefulSets) |
 | | Troubleshoot Service traffic | `cka-03`, `ckne-01` |
-| | Gateway API | `cka-04`, `ckne-03`, `ckne-04`, `ckne-14` |
+| | Gateway API | `cka-04`, `ckne-03`, `ckne-04`, `ckne-14`, `ckne-21` |
 | **Advanced traffic management (20%)** | Optimize LLM traffic | **Not covered**: read the [Gateway API Inference Extension](https://gateway-api-inference-extension.sigs.k8s.io/) |
 | | Routing to expose networks | **Not covered**: read about [Cilium BGP](https://docs.cilium.io/en/stable/network/bgp-control-plane/bgp-control-plane/) |
 | | Egress gateways | `ckne-06` |
 | | Cross-cluster discovery and load balancing | **Not covered**, needs two clusters: see [Cluster Mesh](https://docs.cilium.io/en/stable/network/clustermesh/clustermesh/) |
-| **Network security and policy (25%)** | Network policies | `cks-02`, `ckne-05`, `ckne-13` |
+| **Network security and policy (25%)** | Network policies | `cks-02`, `ckne-05`, `ckne-13`, `ckne-17` (default deny with egress), `ckne-18` (cluster-wide) |
 | | Node and Pod encryption | `ckne-08` |
 | | TLS certificates for Gateways | `ckne-03`, `ckne-12` |
 | | Pod-level authentication and authorization | `ckne-10`, `ckne-05` |
 | **Observability (15%)** | Metrics | Try it: `./lab addon monitoring` |
 | | Tracing for network performance | Not graded: `./lab addon istio`, then Istio's [Jaeger guide](https://istio.io/latest/docs/tasks/observability/distributed-tracing/jaeger/) |
-| | Audit traffic with logs | `ckne-09`. Try it: `./lab addon hubble-ui` |
+| | Audit traffic with logs | `ckne-09`, `ckne-19` (DNS flows). Try it: `./lab addon hubble-ui` |
 
 ## KCNA
 
