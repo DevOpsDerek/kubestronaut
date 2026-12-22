@@ -70,24 +70,26 @@ An exercise that covers several exams is worth doing for each of them.
 | Domain | Competency | Practise |
 |---|---|---|
 | **Cluster setup (15%)** | Network policies | `cks-02` |
+| | Admission plugins (NodeRestriction) | `cks-18` |
 | | CIS benchmark | Try it: run [kube-bench](https://github.com/aquasecurity/kube-bench) as a Job on the local cluster |
 | | Ingress with TLS | `cks-06` |
 | | Protect node metadata | `cks-08` |
 | | Verify platform binaries | Try it: compare a downloaded `kubectl` with its published SHA-256 |
-| **Cluster hardening (15%)** | RBAC and ServiceAccounts | `cka-01`, `cks-05` |
+| **Cluster hardening (15%)** | RBAC and ServiceAccounts | `cka-01`, `cks-05`, `cks-13` (anonymous access), `cka-14` (users) |
 | | Restrict access to the API | Try it on AKS: `TF_VAR_api_authorized_ip_ranges` |
 | | Upgrade Kubernetes | **Not covered** (needs kubeadm on virtual machines) |
 | **System hardening (10%)** | Minimize the host; least privilege; limit network access | `cks-11` (kubelet settings on a node). Try it: `./lab node`, then `ss -tlnp` and `systemctl list-units --type=service` to see what a node runs |
 | | AppArmor and seccomp | `cks-10` (a custom seccomp profile), `cks-01` (RuntimeDefault). AppArmor: **not covered locally**, because Docker Desktop's kernel has no AppArmor; on AKS nodes, `cat /sys/module/apparmor/parameters/enabled` prints Y |
 | **Minimize microservice vulnerabilities (20%)** | Pod Security Standards | `cks-01` |
-| | Manage Secrets | `cks-04` |
+| | Manage Secrets | `cks-04`, `cks-14` (Secrets as files, not environment variables) |
 | | Isolation and sandboxed containers | `cks-12` (RuntimeClass with scheduling). gVisor itself is not installed, so the lab uses the `runc` handler |
 | | Pod-to-pod encryption | `ckne-08`, `ckne-10` |
 | **Supply chain security (20%)** | Small base images | Try it: rebuild an image from a distroless base and compare scans |
 | | SBOMs and the supply chain | Try it: `trivy image --format cyclonedx <image>` with the [Trivy CLI](https://trivy.dev) |
+| | Pin images by digest | `cks-19` |
 | | Permitted registries, signing | `cks-07` for registries. Signing: try [cosign](https://docs.sigstore.dev) with `./lab addon kyverno` |
-| | Static analysis | Try it: run KubeLinter or Kubesec on an exercise's YAML |
-| **Monitoring, logging and runtime security (20%)** | Detect malicious behaviour; investigate attacks | `cks-09`. Try it: `./lab addon falco`, open a shell in a Pod, and read the alert |
+| | Static analysis | `cks-17` (fix Dockerfile and manifest findings). Also try KubeLinter or Kubesec |
+| **Monitoring, logging and runtime security (20%)** | Detect malicious behaviour; investigate attacks | `cks-09`, `cks-15` (find a miner process), `cks-16` (audit log investigation). Try it: `./lab addon falco`, open a shell in a Pod, and read the alert |
 | | Immutable containers | `ckad-05` |
 | | Audit logs | `cks-03` |
 
