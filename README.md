@@ -200,6 +200,21 @@ optional Azure budget alert. Changes apply the next time you run `./lab up`; for
 
 Dependabot cannot read `versions.env`, so bump Kubernetes and chart versions by hand and run `./lab test`.
 
+### Repository rules
+
+`main` is protected by a ruleset (**Settings > Rules**): every change arrives as a pull request, is
+squash-merged, needs the `lint` and `local` CI checks to pass on an up-to-date branch, and needs one approving
+review from a code owner (the approval is reset when new commits are pushed). Nobody can force-push to `main`
+or delete it.
+
+Repository admins may merge a pull request without the approval (tick "Merge without waiting for
+requirements"), which a sole maintainer needs because GitHub does not let you approve your own pull request.
+Admins cannot push to `main` directly either. Pull requests from first-time outside contributors wait for a
+maintainer's approval before CI runs. Secret scanning with push protection, Dependabot alerts and private
+vulnerability reporting are switched on.
+
+If you fork this repo to study, the rules do not follow you: your fork is yours to use as you like.
+
 ## Troubleshooting
 
 **`the local cluster is not responding`, or TLS handshake timeouts.** Usually Docker is short of memory.
