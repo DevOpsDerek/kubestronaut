@@ -74,7 +74,9 @@ control planes with `--control-plane --certificate-key <key>`.
 
 ```bash
 # Point the package repository at the new minor version, then on the first control plane:
-apt-get update && apt-get install -y kubeadm='1.37.x-*'
+sed -i 's|/v1.36/|/v1.37/|' /etc/apt/sources.list.d/kubernetes.list
+apt-get update && apt-cache madison kubeadm
+apt-get install -y kubeadm='1.37.x-*'
 kubeadm upgrade plan
 kubeadm upgrade apply v1.37.x                  # other nodes: kubeadm upgrade node
 kubectl drain <node> --ignore-daemonsets --delete-emptydir-data
@@ -83,7 +85,11 @@ systemctl daemon-reload && systemctl restart kubelet
 kubectl uncordon <node>
 ```
 
-If the packages are held, run `apt-mark unhold` first and `apt-mark hold` afterwards.
+If the packages are held, run `apt-mark unhold` first and `apt-mark hold` afterwards. Forget, and `apt-get install
+-y` changes nothing: `E: Held packages were changed and -y was used without --allow-change-held-packages`.
+
+Practise both for real on the kubeadm practice nodes: `./lab walk cka 11` builds a cluster, `./lab walk cka 12`
+upgrades one, and `./lab begin cka-20` and `cka-21` grade a join and an upgrade.
 
 ## etcd backup and restore
 

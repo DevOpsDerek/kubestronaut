@@ -1,9 +1,12 @@
 # kubeadm: build, upgrade and maintain clusters
 
 `kubeadm` creates and upgrades clusters, and manages their certificates and join tokens. CKA tasks often ask you
-to upgrade a control plane or worker by one minor version, or to renew certificates. This lab's kind cluster
-is built by kubeadm too, but kind nodes cannot be upgraded in place: practise upgrades on virtual machines or a
-hosted playground.
+to upgrade a control plane or worker by one minor version, join a node, or renew certificates.
+
+kind runs kubeadm for you, so practise on the lab's **kubeadm practice nodes** instead: two bare nodes where you run
+every command on this page yourself. `./lab kubeadm nodes` creates them empty, and `./lab kubeadm cluster` creates
+them already built, one minor version behind. Walkthrough `./lab walk cka 11` builds a cluster, `./lab walk cka 12`
+upgrades one, and exercises `cka-20` (join a node) and `cka-21` (upgrade the control plane) grade you.
 
 ## Everyday commands
 
@@ -12,6 +15,9 @@ hosted playground.
 | `kubeadm version` | The installed kubeadm version. |
 | `kubeadm token create --print-join-command` | Creates a new bootstrap token and prints the full `kubeadm join` command for adding a node. Tokens expire after 24 hours by default. |
 | `kubeadm token list` | Existing bootstrap tokens. |
+| `openssl x509 -pubkey -noout -in /etc/kubernetes/pki/ca.crt \| openssl pkey -pubin -outform der \| sha256sum` | The `--discovery-token-ca-cert-hash` for a join command: a hash of the CA's public key, which lets a new node check it reached the right API server. |
+| `kubeadm config images list` / `pull` | The control plane images kubeadm needs. Pulling them first makes `init` faster. |
+| `kubeadm reset` | Undoes `kubeadm init` or `kubeadm join` on this node. |
 | `kubeadm certs check-expiration` | Every control plane certificate with its expiry date. |
 | `kubeadm certs renew all` | Renews them all (one year by default). Then restart the control plane static Pods so they load the new files, for example by moving each manifest out of `/etc/kubernetes/manifests` and back. Copy the new `admin.conf` to `~/.kube/config`. |
 | `kubeadm kubeconfig user --client-name=jane --org=dev` | Prints a kubeconfig with a new client certificate signed by the cluster CA. |
@@ -37,6 +43,10 @@ kubectl uncordon CONTROLPLANE
 ```
 
 On any **other** control plane node use `kubeadm upgrade node` instead of `upgrade apply`.
+
+If you forget `apt-mark unhold`, `apt-get install -y` changes nothing and says `E: Held packages were changed and -y
+was used without --allow-change-held-packages`. Right after a kubelet restart on a control plane node, the API server
+may refuse connections for a few seconds while the kubelet restarts the control plane Pods.
 
 ## Upgrade a worker node
 
@@ -67,6 +77,8 @@ kubelet version when you finish.
 | `/etc/kubernetes/scheduler.conf`, `controller-manager.conf` | Those components' kubeconfigs. |
 | `/var/lib/kubelet/config.yaml` | The kubelet's configuration (see the systemd guide). |
 | `/var/lib/kubelet/kubeadm-flags.env` | Extra kubelet flags kubeadm sets. |
+| `/etc/default/kubelet` | Extra kubelet flags you set, in `KUBELET_EXTRA_ARGS`. The kubelet package owns this file. |
+| `/etc/kubernetes/tmp/` | Backups `kubeadm upgrade apply` made: the old static Pod manifests and an etcd data copy. |
 
 ## Creating a cluster (for reference)
 
@@ -76,6 +88,14 @@ mkdir -p ~/.kube && cp /etc/kubernetes/admin.conf ~/.kube/config
 # install a CNI, then on each worker run the printed 'kubeadm join ...' command
 kubeadm reset                                 # undoes init or join on a node
 ```
+
+- `--pod-network-cidr` must match what the CNI expects (Flannel: `10.244.0.0/16`; Calico's default pool:
+  `192.168.0.0/16`). Nodes stay `NotReady` and CoreDNS `Pending` until a CNI is installed.
+- Without `--kubernetes-version`, kubeadm asks dl.k8s.io for the newest patch release of its own minor version, and
+  pulls those images.
+- For more control plane nodes later, add `--control-plane-endpoint=<load balancer>:6443 --upload-certs` now. It is
+  written into every certificate and kubeconfig. Others then join with `kubeadm join ... --control-plane
+  --certificate-key <key>`.
 
 Prerequisites on every node: a container runtime, swap off (or configured), `br_netfilter` loaded and
 `net.ipv4.ip_forward=1`.
