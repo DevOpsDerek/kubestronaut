@@ -11,7 +11,7 @@ optional, because each one uses memory that a laptop may not have to spare.
 |---|---|---|
 | `cert-manager` | CKNE, CKS: certificates for Ingress and Gateways | `kubectl get certificates -A` |
 | `istio` | CKNE, CKS, KCSA: mTLS and authorization | `kubectl get peerauthentications,authorizationpolicies -A` |
-| `kyverno` | CKS, KCSA: policy as code | `kubectl get clusterpolicies` |
+| `kyverno` | CKS, KCSA: policy as code | `kubectl get validatingpolicies`, `kubectl get policyreport -A` |
 | `falco` | CKS, KCSA: runtime threat detection | `kubectl -n falco logs ds/falco -c falco -f` |
 | `trivy` | CKS, KCSA: vulnerability and misconfiguration reports | `kubectl get vulnerabilityreports -A` |
 | `monitoring` | CKNE, KCNA: Prometheus and Grafana | `kubectl -n monitoring port-forward svc/monitoring-grafana 3000:80` |
@@ -29,6 +29,9 @@ kubectl -n monitoring get secret monitoring-grafana -o jsonpath='{.data.admin-pa
 ```
 
 To remove one: `helm uninstall <release> -n <namespace>` (`helm list -A` shows both), or recreate the cluster.
+Some leave cluster-wide objects behind. After removing Kyverno, delete the webhook configuration
+`kyverno-cleanup-validating-webhook-cfg`, which refuses requests once nothing answers it, and the Kyverno CRDs
+(`kubectl get crd -o name | grep kyverno`).
 
 ## Upgrading or adding one
 
