@@ -1,6 +1,6 @@
 # weight|how many tasks|domain|exercises to draw from
 30|3|Troubleshooting|cka-03 cka-06 cka-07 ckne-01 cka-11 cka-15 cka-17 cka-18
-25|2|Cluster architecture, installation and configuration|cka-01 cka-05 cks-05 ckad-06 cka-12 cka-13 cka-14 cka-16
+25|2|Cluster architecture, installation and configuration|cka-01 cka-05 cks-05 ckad-06 cka-12 cka-13 cka-14 cka-16 cka-21
 20|3|Services and networking|cka-04 cks-02 cks-06 ckne-02 ckne-13
 15|2|Workloads and scheduling|cka-08 cka-09 cka-11 ckad-05
 10|1|Storage|cka-02 cka-10 cka-19

@@ -68,5 +68,6 @@ in well under a minute. It also survives restarting Docker.
 
 - The nodes are containers sharing one kernel, so node-level kernel work (AppArmor profiles, for example)
   depends on what Docker's VM supports.
-- The cluster is already built. To practise `kubeadm init`, `join` and `upgrade`, use virtual machines or a
-  hosted playground; see [the curriculum map](../docs/curriculum.md).
+- The cluster is already built, by kind. To practise `kubeadm init`, `join` and `upgrade`, use the kubeadm
+  practice nodes: `./lab kubeadm nodes` (empty) or `./lab kubeadm cluster` (built, one minor version behind). They
+  run beside this cluster, need about 1 GiB of memory, and are explained in `./lab walk cka 11` and `12`.

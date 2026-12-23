@@ -100,3 +100,17 @@ Why a container restarted|kubectl describe pod: Last State, Reason and Exit Code
 Exit code 137|Killed with SIGKILL, usually OOMKilled at the memory limit
 ImagePullBackOff: first check|Events in kubectl describe pod: image name, tag, registry and imagePullSecrets
 kube-proxy mode|mode in the kube-proxy ConfigMap: empty means iptables; ipvs and nftables are the others
+Point apt at a new Kubernetes minor version|In /etc/apt/sources.list.d/kubernetes.list change v1.36 to v1.37 in the pkgs.k8s.io URL, then apt-get update
+List the kubeadm versions apt can install|apt-cache madison kubeadm
+apt: "Held packages were changed and -y was used without --allow-change-held-packages"|You forgot apt-mark unhold. Unhold, install the version, then apt-mark hold again
+kubeadm init flag that must match the CNI|--pod-network-cidr (Flannel expects 10.244.0.0/16, Calico's default pool is 192.168.0.0/16)
+A new cluster before any CNI is installed|Nodes NotReady, CoreDNS Pods Pending; a config in /etc/cni/net.d makes the kubelet report Ready
+Where --discovery-token-ca-cert-hash comes from|sha256 of the cluster CA's public key in DER form: openssl x509 -pubkey on ca.crt, openssl pkey -pubin -outform der, sha256sum
+What a join token and the CA cert hash each prove|The token authenticates the new node to the API server; the hash lets the node verify the API server
+kubeadm init flags needed to add control plane nodes later|--control-plane-endpoint (a load balancer or DNS name in front of all of them) and --upload-certs
+Join an extra control plane node|kubeadm join ENDPOINT --token T --discovery-token-ca-cert-hash sha256:H --control-plane --certificate-key KEY
+Upload control plane certificates again (they expire after two hours)|kubeadm init phase upload-certs --upload-certs
+Undo kubeadm init or kubeadm join on a node|kubeadm reset
+Backups made by kubeadm upgrade apply|/etc/kubernetes/tmp: the old static Pod manifests and a copy of the etcd data
+Why highly available control planes have 3 or 5 nodes|etcd needs a majority: 3 survive one failure, 5 survive two, 4 is no better than 3
+Which controller manager or scheduler is active|The holder of its Lease in kube-system: kubectl -n kube-system get lease kube-scheduler

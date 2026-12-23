@@ -17,11 +17,11 @@ several exams is worth doing for each of them.
 | Domain | Competency | Practise |
 |---|---|---|
 | **Cluster architecture, installation and configuration (25%)** | RBAC and users | `walk cka 8`, `cka-01`, `cks-05`, `cka-14` (client certificates and kubeconfig) |
-| | Prepare infrastructure; create clusters with kubeadm | **Not covered.** Needs virtual machines: [kubeadm guide](https://kubernetes.io/docs/setup/production-environment/tools/kubeadm/) or a hosted playground. `walk cka 1` shows what kubeadm sets up on a node |
-| | Manage the cluster lifecycle | `walk cka 3` (drain, PodDisruptionBudgets, the kubeadm upgrade steps), `walk cka 2` (etcd backup and restore), `cka-05`, `cka-16` (drain a node). A real upgrade is **not covered**, as above |
-| | Highly available control plane | **Not covered**, as above |
+| | Prepare infrastructure; create clusters with kubeadm | `walk cka 11` (on the kubeadm practice nodes: `./lab kubeadm nodes`), `cka-20` (join a node), `walk cka 1` (what kubeadm sets up on a node) |
+| | Manage the cluster lifecycle | `walk cka 12` (a real upgrade, 1.36 to 1.37, with apt and kubeadm), `cka-21` (upgrade the control plane), `walk cka 3` (drain, PodDisruptionBudgets), `walk cka 2` (etcd backup and restore), `cka-05`, `cka-16` (drain a node) |
+| | Highly available control plane | `walk cka 11` (the control plane endpoint, stacked and external etcd, quorum, leader election Leases). Building one needs a load balancer and three control plane nodes: **not covered** |
 | | Helm and Kustomize | `walk cka 9`, `cka-12`, `ckad-15`, `ckad-06`, [Kustomize guide](commands/kustomize.md) |
-| | CNI, CSI and CRI | `walk cka 10`. Try it: `LOCAL_CNI=none ./lab up local`, then install a CNI |
+| | CNI, CSI and CRI | `walk cka 10`, `walk cka 11` (install a CNI on a new cluster). Try it: `LOCAL_CNI=none ./lab up local`, then install a CNI |
 | | CRDs and operators | `walk cka 10`, `cka-13`. Also try `./lab addon cert-manager`, then create an Issuer and a Certificate |
 | **Workloads and scheduling (15%)** | Rolling updates and rollbacks | `walk ckad 4`, `cka-11`, `ckad-03` |
 | | ConfigMaps and Secrets | `walk ckad 7`, `ckad-05` |
@@ -80,7 +80,7 @@ several exams is worth doing for each of them.
 | | Verify platform binaries | `walk cks 3` |
 | **Cluster hardening (15%)** | RBAC and ServiceAccounts | `walk kcsa 3`, `walk cka 8`, `cka-01`, `cks-05`, `cks-13` (anonymous access), `cka-14` (users) |
 | | Restrict access to the API | `walk cks 1`. Try it on AKS: `TF_VAR_api_authorized_ip_ranges` |
-| | Upgrade Kubernetes | `walk cka 3` (the steps). A real upgrade is **not covered** (needs kubeadm on virtual machines) |
+| | Upgrade Kubernetes | `walk cka 12` (a real upgrade with kubeadm), `cka-21`, `walk cka 3` (drain and the order of the steps) |
 | **System hardening (10%)** | Minimize the host; least privilege; limit network access | `walk cks 3`, `cks-11` (kubelet settings on a node), [host hardening guide](commands/host-hardening.md) |
 | | AppArmor and seccomp | `walk cks 5`, `cks-10` (a custom seccomp profile), `cks-01` (RuntimeDefault). AppArmor: **not covered locally**, because Docker Desktop's kernel has no AppArmor; on AKS nodes, `cat /sys/module/apparmor/parameters/enabled` prints Y |
 | **Minimize microservice vulnerabilities (20%)** | Pod Security Standards | `walk cks 4`, `walk kcsa 1`, `cks-01` |

@@ -47,7 +47,8 @@ jobs:
           --image=registry.k8s.io/e2e-test-images/agnhost:2.53 --command -- nslookup github.com
 
   # Runs walkthroughs on a real local cluster, the way a student would (scripts/test-walkthroughs.sh): on pull
-  # requests a fixed sample plus every walkthrough the change adds or edits; on the weekly or manual run, all of them.
+  # requests a fixed sample plus every walkthrough the change adds or edits (and the kubeadm ones if it changes the
+  # practice nodes, or all of them if it changes the runner); on the weekly or manual run, all of them.
   walkthroughs:
     if: github.event_name != 'push'
     runs-on: ubuntu-latest
@@ -65,13 +66,18 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha }}
           EVENT: ${{ github.event_name }}
         run: |
-          if [[ $EVENT != pull_request ]]; then
+          # A change to the runner can break any walkthrough, so it runs them all.
+          if [[ $EVENT != pull_request ]] || ! git diff --quiet "$BASE" HEAD -- scripts/test-walkthroughs.sh; then
             files=(walkthroughs/*/[0-9]*.md)
           else
             mapfile -t files < <({
               printf '%s\n' walkthroughs/cka/04-why-pending.md walkthroughs/ckad/04-rolling-updates.md \
                 walkthroughs/cks/08-admission-policy.md walkthroughs/ckne/01-service-path.md
               git diff --name-only --diff-filter=AMR "$BASE" HEAD -- 'walkthroughs/*/[0-9]*.md'
+              # Walkthroughs on the kubeadm practice nodes depend on the script that makes them.
+              if ! git diff --quiet "$BASE" HEAD -- scripts/kubeadm.sh; then
+                grep -l '\./lab kubeadm' walkthroughs/*/[0-9]*.md || true
+              fi
             } | sort -u)
           fi
           scripts/test-walkthroughs.sh "${files[@]}"
@@ -80,8 +86,8 @@ jobs:
         run: for f in .state/walk-tests/*.log; do echo "::group::$f"; cat "$f"; echo "::endgroup::"; done
 
   # Tests exercises the way ./lab test does: the setup runs, the check fails, the solution makes it pass, the reset
-  # cleans up. On pull requests, the exercises the change touches, or all of them if it changes the runner or the
-  # cluster setup; on the weekly or manual run, all of them.
+  # cleans up. On pull requests, the exercises the change touches (and the kubeadm ones if it changes the practice
+  # nodes), or all of them if it changes the runner or the cluster setup; on the weekly or manual run, all of them.
   exercises:
     if: github.event_name != 'push'
     runs-on: ubuntu-latest
@@ -95,12 +101,18 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha }}
           EVENT: ${{ github.event_name }}
         run: |
-          if [[ $EVENT != pull_request ]] || ! git diff --quiet "$BASE" HEAD -- scripts/exercises.sh scripts/lib.sh \
-              scripts/addons.sh addons local versions.env .github/workflows/ci.yaml; then
+          # Documentation in those folders (addons/README.md, local/README.md) does not count.
+          if [[ $EVENT != pull_request ]] || ! git diff --quiet "$BASE" HEAD -- lab scripts/exercises.sh scripts/lib.sh \
+              scripts/addons.sh addons local versions.env .github/workflows/ci.yaml ':!*.md'; then
             ids=all
           else
-            ids=$(git diff --name-only "$BASE" HEAD -- exercises | awk -F/ 'NF >= 4 { print $2 "/" $3 }' | sort -u |
-              while read -r e; do if [[ -f exercises/$e/task.md ]]; then echo "$e"; fi; done | paste -sd' ' -)
+            ids=$({
+              git diff --name-only "$BASE" HEAD -- exercises | awk -F/ 'NF >= 4 { print $2 "/" $3 }'
+              # Exercises on the kubeadm practice nodes depend on the script that makes them.
+              if ! git diff --quiet "$BASE" HEAD -- scripts/kubeadm.sh; then
+                grep -l kadm_ exercises/*/*/*.sh | awk -F/ '{ print $2 "/" $3 }' || true
+              fi
+            } | sort -u | while read -r e; do if [[ -f exercises/$e/task.md ]]; then echo "$e"; fi; done | paste -sd' ' -)
           fi
           echo "Exercises to test: ${ids:-none}"
           echo "ids=$ids" >>"$GITHUB_OUTPUT"

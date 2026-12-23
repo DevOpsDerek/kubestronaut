@@ -12,7 +12,7 @@ between them, delete the cluster when you finish, and recreate it with one comma
 | [KCNA](https://www.cncf.io/certification/kcna/) | Multiple choice | 500-question quiz with timed exam mode, flashcards, 11 guided walkthroughs, study map |
 | [KCSA](https://www.cncf.io/certification/kcsa/) | Multiple choice | 500-question quiz with timed exam mode, flashcards, 11 guided walkthroughs, study map |
 | [CKAD](https://www.cncf.io/certification/ckad/) | Hands-on | 19 graded exercises, 12 guided walkthroughs, mock exam, 500-question quiz, flashcards, study map |
-| [CKA](https://www.cncf.io/certification/cka/) | Hands-on | 19 graded exercises, 10 guided walkthroughs, mock exam, 500-question quiz, flashcards, study map |
+| [CKA](https://www.cncf.io/certification/cka/) | Hands-on | 21 graded exercises, 12 guided walkthroughs, mock exam, 500-question quiz, flashcards, study map |
 | [CKS](https://www.cncf.io/certification/cks/) | Hands-on | 19 graded exercises, 11 guided walkthroughs, mock exam, 500-question quiz, flashcards, study map |
 | [CKNE](https://training.linuxfoundation.org/certification/certified-kubernetes-network-engineer-ckne/) | Hands-on | 21 graded exercises, 8 guided walkthroughs, mock exam, 500-question quiz, flashcards, study map |
 
@@ -61,8 +61,9 @@ and CKS test heavily.
 | | Local ([kind](https://kind.sigs.k8s.io/)) | AKS |
 |---|---|---|
 | Cost | Free | Roughly £0.18 an hour in London with the defaults ([details](aks/README.md#cost)) |
-| Exercises | All 43 | 35 |
+| Exercises | All 80 | 61 |
 | etcd, API server flags, static Pods, kubelet repair | Yes | No, Azure runs the control plane |
+| Build, join and upgrade a cluster with kubeadm | Yes, on the kubeadm practice nodes | No |
 | Real cloud load balancers and disks | No | Yes |
 | Good for | Everything, especially CKA, CKS and CKNE | Seeing how managed Kubernetes behaves |
 
@@ -98,6 +99,7 @@ need only Bash.
 | `./lab shell` | A shell with `kubectl` and `helm` pointed at the lab |
 | `./lab node [name]` | A root shell on a local node, like `ssh` in the exam |
 | `./lab addon <name>` | Install an optional component |
+| `./lab kubeadm <command>` | Bare nodes on which you build, join and upgrade a cluster with kubeadm yourself (local Docker; see `./lab kubeadm help`) |
 
 **Your own kubeconfig is safe.** The lab keeps its credentials in `.kube/` inside this folder and never
 reads or changes `~/.kube/config`. That also means plain `kubectl` in a normal terminal does not see the

@@ -7,10 +7,12 @@
 # - The namespace "walk" (every whole word "walk", with "_" counted as a word break, as in /var/log/pods/walk_POD_UID)
 #   becomes wt-<exam>-<name>, so runs do not collide.
 # - A block whose first line is "# on the node: ./lab node NAME" runs inside that kind node (docker exec).
+# - "./lab" in a block is this repository's lab script, as when a student runs the block from the repository.
 # - Lines that watch (kubectl ... -w) or need a terminal (-it) are skipped; ```text blocks are never run.
 # - Errors a walkthrough shows on purpose (Forbidden, connection refused, a Pod that cannot start) are fine. The run
 #   fails on signs of a broken walkthrough: a wait that timed out, an unknown flag or command, YAML that does not
-#   parse, a jq error. A walkthrough that times out on purpose says so in a comment that ./lab walk hides:
+#   parse, a jq error, kubectl unable to reach the API server, a kubeadm init or join that failed. A walkthrough
+#   that times out on purpose says so in a comment that ./lab walk hides:
 #       <!-- test: allow "timed out waiting for the condition" -->
 # Each file's full output goes to .state/walk-tests/<exam>-<name>.log.
 set -uo pipefail
@@ -19,7 +21,7 @@ export KUBECONFIG=${KUBECONFIG:-$ROOT/.kube/local.yaml}
 logs=$ROOT/.state/walk-tests
 mkdir -p "$logs"
 
-red_flags='timed out waiting for the condition|command not found|unknown (flag|shorthand flag|command)|error: (error parsing|error validating|unable to recognize|resource mapping not found)|error converting YAML|syntax error|Unable to connect to the server|no matches for kind|jq: error|unbound variable|cannot unmarshal'
+red_flags='timed out waiting for the condition|command not found|unknown (flag|shorthand flag|command)|error: (error parsing|error validating|unable to recognize|resource mapping not found)|error converting YAML|syntax error|Unable to connect to the server|The connection to the server .* was refused|no matches for kind|jq: error|unbound variable|cannot unmarshal|error execution phase|kubeadm (init|join) failed'
 
 # Turns a walkthrough into a bash script.
 to_script() { # file namespace
@@ -59,6 +61,7 @@ run_one() { # file
   start=$(date +%s)
   local tmp
   tmp=$(mktemp -d)
+  printf '#!/usr/bin/env bash\nexec "%s/lab" "$@"\n' "$ROOT" >"$tmp/lab" && chmod +x "$tmp/lab"
   (cd "$tmp" && bash -c "$script" 2>&1) >"$log"
   rc=$?
   rm -rf "$tmp"
@@ -74,7 +77,7 @@ run_one() { # file
   printf 'ok   %s (%ss, last exit %s)\n' "$rel" "$(($(date +%s) - start))" "$rc"
 }
 
-(($#)) || { sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
+(($#)) || { sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
 kubectl get --raw /readyz >/dev/null 2>&1 || { echo "no cluster: run ./lab up local first" >&2; exit 1; }
 failed=0
 for f in "$@"; do

@@ -59,8 +59,9 @@ kubeadm upgrade plan 2>/dev/null | sed -n '/^Upgrade to/,/kubeadm upgrade apply/
 kubeadm certs check-expiration 2>/dev/null | head -n 16
 ```
 
-The lab's nodes are not installed from packages, so the upgrade itself is for the exam only. The order matters:
-kubeadm first, then the control plane, then each node's kubelet, one node at a time:
+The lab cluster's nodes are not installed from packages, so run the upgrade itself in walkthrough 12, on the kubeadm
+practice nodes. The order matters: kubeadm first, then the control plane, then each node's kubelet, one node at a
+time:
 
 ```text
 # On the control plane node. For a new minor version, first change the version in the package repository:
@@ -85,7 +86,8 @@ Check yourself:
 4. On each node, what do you upgrade first: kubeadm, the kubelet or the control plane Pods? And last?
 5. Why does `drain` need `--ignore-daemonsets`?
 
-Then practise: `./lab begin cka-16` (drain a node for maintenance).
+Then practise: `./lab begin cka-16` (drain a node for maintenance), then walkthrough 12 and `./lab begin cka-21` (a real
+upgrade with kubeadm).
 
 Clean up:
 
