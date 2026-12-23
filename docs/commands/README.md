@@ -19,7 +19,7 @@ the reference per tool.
 | [Kustomize](kustomize.md) | Bases and overlays, names, labels, images, generators, patches, and the traps | CKA, CKAD |
 | [The API without kubectl](api-access.md) | `-v=6`, `--raw`, `kubectl proxy`, curl with tokens and certificates, API paths, impersonation, deprecated APIs | CKA, CKS |
 | [Docker and Podman](containers.md) | Building, running, tagging, saving images; a safe Dockerfile | CKAD, CKS |
-| [Security tools](security-tools.md) | Trivy, kube-bench, Falco, AppArmor, seccomp, Linux capabilities, gVisor and RuntimeClass, cosign, kubesec, KubeLinter, hadolint, Kyverno, Gatekeeper | CKS, KCSA |
+| [Security tools](security-tools.md) | Trivy, bom, kube-bench, Falco, AppArmor, seccomp, Linux capabilities, gVisor and RuntimeClass, cosign, kubesec, KubeLinter, hadolint, Kyverno, Gatekeeper | CKS, KCSA |
 | [Host hardening](host-hardening.md) | Ports, services, packages, users, SSH, file permissions, kernel modules, sysctl, firewall, binary checksums | CKS |
 | [cilium, hubble and istioctl](cilium-hubble-istio.md) | Cilium status and datapath, Hubble flows, BGP and LoadBalancer addresses, Istio proxies and policies | CKNE |
 | [vim and tmux](vim-and-tmux.md) | Setting vim up for YAML, the keys you need, splitting the terminal | All |
