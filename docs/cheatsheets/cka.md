@@ -68,7 +68,13 @@ kubeadm certs check-expiration
 ```
 
 Highly available: add `--control-plane-endpoint=<load-balancer>:6443 --upload-certs` to `init`, and join further
-control planes with `--control-plane --certificate-key <key>`.
+control planes with `--control-plane --certificate-key <key>`, one at a time. The uploaded certificates last two
+hours. After that, on a control plane node:
+
+```bash
+kubeadm init phase upload-certs --upload-certs                        # prints a new certificate key
+kubeadm token create --print-join-command --certificate-key <key>     # the control plane join command
+```
 
 **Upgrade**, one minor version at a time, control plane first:
 
@@ -89,7 +95,8 @@ If the packages are held, run `apt-mark unhold` first and `apt-mark hold` afterw
 -y` changes nothing: `E: Held packages were changed and -y was used without --allow-change-held-packages`.
 
 Practise both for real on the kubeadm practice nodes: `./lab walk cka 11` builds a cluster, `./lab walk cka 12`
-upgrades one, and `./lab begin cka-20` and `cka-21` grade a join and an upgrade.
+upgrades one, `./lab walk cka 13` builds a highly available control plane, and `./lab begin cka-20`, `cka-21` and
+`cka-22` grade a join, an upgrade and adding control plane nodes.
 
 ## etcd backup and restore
 

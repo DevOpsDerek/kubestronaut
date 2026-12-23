@@ -12,7 +12,7 @@ between them, delete the cluster when you finish, and recreate it with one comma
 | [KCNA](https://www.cncf.io/certification/kcna/) | Multiple choice | 500-question quiz with timed exam mode, flashcards, 11 guided walkthroughs, study map |
 | [KCSA](https://www.cncf.io/certification/kcsa/) | Multiple choice | 500-question quiz with timed exam mode, flashcards, 11 guided walkthroughs, study map |
 | [CKAD](https://www.cncf.io/certification/ckad/) | Hands-on | 19 graded exercises, 12 guided walkthroughs, mock exam, 500-question quiz, flashcards, study map |
-| [CKA](https://www.cncf.io/certification/cka/) | Hands-on | 21 graded exercises, 12 guided walkthroughs, mock exam, 500-question quiz, flashcards, study map |
+| [CKA](https://www.cncf.io/certification/cka/) | Hands-on | 22 graded exercises, 13 guided walkthroughs, mock exam, 500-question quiz, flashcards, study map |
 | [CKS](https://www.cncf.io/certification/cks/) | Hands-on | 21 graded exercises, 11 guided walkthroughs, mock exam, 500-question quiz, flashcards, study map |
 | [CKNE](https://training.linuxfoundation.org/certification/certified-kubernetes-network-engineer-ckne/) | Hands-on | 22 graded exercises, 9 guided walkthroughs, mock exam, 500-question quiz, flashcards, study map |
 
@@ -62,9 +62,9 @@ and CKS test heavily.
 | | Local ([kind](https://kind.sigs.k8s.io/)) | AKS |
 |---|---|---|
 | Cost | Free | Roughly £0.18 an hour in London with the defaults ([details](aks/README.md#cost)) |
-| Exercises | All 83 | 61 |
+| Exercises | All 84 | 61 |
 | etcd, API server flags, static Pods, kubelet repair | Yes | No, Azure runs the control plane |
-| Build, join and upgrade a cluster with kubeadm | Yes, on the kubeadm practice nodes | No |
+| Build, join and upgrade a cluster with kubeadm, and make its control plane highly available | Yes, on the kubeadm practice nodes | No |
 | BGP with a router outside the cluster | Yes, with `./lab router` | No |
 | Real cloud load balancers and disks | No | Yes |
 | Good for | Everything, especially CKA, CKS and CKNE | Seeing how managed Kubernetes behaves |
@@ -104,7 +104,7 @@ ports the lab needs, and says how to fix anything missing.
 | `./lab shell` | A shell with `kubectl` and `helm` pointed at the lab |
 | `./lab node [name]` | A root shell on a local node, like `ssh` in the exam |
 | `./lab addon <name>` | Install an optional component |
-| `./lab kubeadm <command>` | Bare nodes on which you build, join and upgrade a cluster with kubeadm yourself (local Docker; see `./lab kubeadm help`) |
+| `./lab kubeadm <command>` | Bare nodes on which you build, join and upgrade a cluster with kubeadm yourself, with one control plane node or three behind a load balancer (local Docker; see `./lab kubeadm help`) |
 | `./lab router <command>` | A BGP router beside the local cluster, for announcing Pod and Service addresses (see `./lab router help`) |
 
 **Your own kubeconfig is safe.** The lab keeps its credentials in `.kube/` inside this folder and never

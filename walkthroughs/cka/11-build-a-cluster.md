@@ -155,7 +155,7 @@ the Pod's, and kindnet carried the packets between the nodes.
 **A highly available control plane.** This cluster has one control plane node. For more, you need a stable address in
 front of all of them, given to `kubeadm init` as `--control-plane-endpoint`. It goes into every kubeconfig and
 certificate, so it must be there from the start: this cluster was built without one, and cannot grow more control
-plane nodes.
+plane nodes. Walkthrough 13 builds a cluster with three.
 
 ```text
 # A load balancer or DNS name in front of all the control plane nodes:
@@ -191,7 +191,8 @@ Check yourself:
 5. Why must a cluster that may need more control plane nodes be created with `--control-plane-endpoint`?
 6. Why do highly available control planes have three or five nodes, rather than two or four?
 
-Then practise: `./lab begin cka-20` (join a node with kubeadm), and walkthrough 12, which upgrades a kubeadm cluster.
+Then practise: `./lab begin cka-20` (join a node with kubeadm), walkthrough 12, which upgrades a kubeadm cluster, and
+walkthrough 13, which builds a highly available control plane.
 
 Clean up:
 

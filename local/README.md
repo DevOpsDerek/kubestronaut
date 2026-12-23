@@ -70,6 +70,8 @@ in well under a minute. It also survives restarting Docker.
   depends on what Docker's VM supports.
 - The cluster is already built, by kind. To practise `kubeadm init`, `join` and `upgrade`, use the kubeadm
   practice nodes: `./lab kubeadm nodes` (empty) or `./lab kubeadm cluster` (built, one minor version behind). They
-  run beside this cluster, need about 1 GiB of memory, and are explained in `./lab walk cka 11` and `12`.
+  run beside this cluster, need about 1 GiB of memory, and are explained in `./lab walk cka 11` and `12`. For a
+  highly available control plane, `./lab kubeadm ha` makes three control plane nodes and an HAProxy load balancer in
+  front of their API servers, which need about 2 GiB (`./lab walk cka 13`).
 - There is no data centre network to announce routes to, so `./lab router up` adds one router (FRR, in a
   container on the nodes' Docker network) for Cilium's BGP to peer with. See `./lab walk ckne 9`.
