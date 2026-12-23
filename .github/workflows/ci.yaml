@@ -98,7 +98,13 @@ jobs:
   exercises:
     if: github.event_name != 'push'
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        # One runner and cluster per group, in parallel. The exercises on the kubeadm practice nodes are the slowest,
+        # so they have a group of their own.
+        group: [cka, kubeadm, ckad, cks, ckne]
     steps:
       - uses: actions/checkout@v7
         with: { fetch-depth: 0 }
@@ -107,13 +113,14 @@ jobs:
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
           EVENT: ${{ github.event_name }}
+          GROUP: ${{ matrix.group }}
         run: |
           # Documentation in those folders (addons/README.md, local/README.md) does not count.
           if [[ $EVENT != pull_request ]] || ! git diff --quiet "$BASE" HEAD -- lab scripts/exercises.sh scripts/lib.sh \
               scripts/addons.sh addons local versions.env .github/workflows/ci.yaml ':!*.md'; then
-            ids=all
+            changed=$(find exercises -name task.md | awk -F/ '{ print $2 "/" $3 }')
           else
-            ids=$({
+            changed=$({
               git diff --name-only "$BASE" HEAD -- exercises | awk -F/ 'NF >= 4 { print $2 "/" $3 }'
               # Exercises on the kubeadm practice nodes or with the outside router depend on their scripts.
               if ! git diff --quiet "$BASE" HEAD -- scripts/kubeadm.sh; then
@@ -122,9 +129,20 @@ jobs:
               if ! git diff --quiet "$BASE" HEAD -- scripts/router.sh; then
                 grep -l router_ exercises/*/*/*.sh | awk -F/ '{ print $2 "/" $3 }' || true
               fi
-            } | sort -u | while read -r e; do if [[ -f exercises/$e/task.md ]]; then echo "$e"; fi; done | paste -sd' ' -)
+            })
           fi
-          echo "Exercises to test: ${ids:-none}"
+          kubeadm=$(grep -l kadm_ exercises/*/*/*.sh | awk -F/ '{ print $2 "/" $3 }' | sort -u || true)
+          ids=''
+          while read -r e; do
+            [[ -n $e && -f exercises/$e/task.md ]] || continue # deleted
+            if grep -qx "$e" <<<"$kubeadm"; then g=kubeadm; else g=${e%%/*}; fi
+            case $g in
+              cka | kubeadm | ckad | cks | ckne) ;;
+              *) echo "::error::$e belongs to no group: add '$g' to the exercises matrix in ci.yaml"; exit 1 ;;
+            esac
+            if [[ $g == "$GROUP" ]]; then ids+="${ids:+ }$e"; fi
+          done < <(sort -u <<<"$changed")
+          echo "Exercises to test in $GROUP: ${ids:-none}"
           echo "ids=$ids" >>"$GITHUB_OUTPUT"
       - name: Install the pinned kind release
         if: steps.pick.outputs.ids != ''
@@ -138,9 +156,5 @@ jobs:
         env:
           IDS: ${{ steps.pick.outputs.ids }}
         run: |
-          if [[ $IDS == all ]]; then
-            ./lab test
-          else
-            read -ra ids <<<"$IDS"
-            ./lab test "${ids[@]}"
-          fi
+          read -ra ids <<<"$IDS"
+          ./lab test "${ids[@]}"

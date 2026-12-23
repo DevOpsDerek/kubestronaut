@@ -202,7 +202,7 @@ optional Azure budget alert. Changes apply the next time you run `./lab up`; for
 
 | File | What it does |
 |---|---|
-| [ci.yaml](.github/workflows/ci.yaml) | On each push and pull request: lints everything, builds a local cluster and tests five exercises. On pull requests it also runs a sample of walkthroughs plus the walkthroughs and exercises the change touches. Every Monday, or when started from the Actions tab, it tests every walkthrough and every exercise |
+| [ci.yaml](.github/workflows/ci.yaml) | On each push and pull request: lints everything, builds a local cluster and tests five exercises. On pull requests it also runs a sample of walkthroughs plus the walkthroughs and exercises the change touches. Every Monday, or when started from the Actions tab, it tests every walkthrough and every exercise. Exercises run in five groups at once, each on its own runner and cluster |
 | [aks.yaml](.github/workflows/aks.yaml) | Creates or deletes the AKS cluster from the Actions tab. Needs a [one-time setup](aks/README.md#deploying-from-github) |
 | [dependabot.yml](.github/dependabot.yml) | Weekly pull requests for GitHub Actions and Terraform updates |
 
