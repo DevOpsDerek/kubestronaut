@@ -127,6 +127,8 @@ trivy image --severity HIGH,CRITICAL nginx:1.29
 trivy image --format cyclonedx -o sbom.json nginx:1.29
 trivy image --format spdx-json -o sbom.spdx.json nginx:1.29   # SPDX instead; no vulnerability database needed
 grep -l 'libcrypto3@3.3.1-r3' *.json                          # which SBOM lists a package version (its purl)
+bom generate -i nginx:1.29-alpine -o sbom.spdx.json            # bom writes SPDX only
+bom document query sbom.spdx.json 'name:^libcrypto3$' --fields name,version
 trivy sbom sbom.json
 kube-linter lint app.yaml
 kubesec scan app.yaml

@@ -9,6 +9,18 @@ if ! on_node "$CP_NODE" test -x /usr/local/bin/trivy; then
   docker cp -q "$dir/trivy" "$CP_NODE:/usr/local/bin/"
   rm -rf "$dir"
 fi
+# bom, the Kubernetes project's SBOM tool, from its GitHub release, checked against the checksum in versions.env.
+if ! on_node "$CP_NODE" test -x /usr/local/bin/bom; then
+  case $(on_node "$CP_NODE" uname -m) in
+    aarch64) arch=arm64 sum=$BOM_SHA256_ARM64 ;;
+    *) arch=amd64 sum=$BOM_SHA256_AMD64 ;;
+  esac
+  on_node "$CP_NODE" sh -ec "
+    curl -fsSL --retry 3 -o /tmp/bom https://github.com/kubernetes-sigs/bom/releases/download/$BOM_VERSION/bom-$arch-linux
+    echo '$sum  /tmp/bom' | sha256sum --check --quiet
+    install -m 755 /tmp/bom /usr/local/bin/bom
+    rm /tmp/bom"
+fi
 # Images from three projects, pinned by digest so that the packages inside them never change. Their tags give no
 # clue to which one has the banned package.
 deploy() { kubectl -n cks-22 create deployment "$1" --image="$2" --dry-run=client -o yaml | kubectl apply -f - >/dev/null; }

@@ -88,7 +88,7 @@ several exams is worth doing for each of them.
 | | Isolation and sandboxed containers | `cks-12` (RuntimeClass with scheduling). gVisor itself is not installed, so the lab uses the `runc` handler |
 | | Pod-to-pod encryption | `walk cks 11`, `ckne-08`, `ckne-10` |
 | **Supply chain security (20%)** | Small base images | `walk cks 7` (compares scans of a Debian and an Alpine image) |
-| | SBOMs and the supply chain | `walk cks 7`, `cks-22` (find the image with a banned package version, with SPDX and CycloneDX SBOMs from Trivy on the node) |
+| | SBOMs and the supply chain | `walk cks 7`, `cks-22` (find the image with a banned package version, with SPDX and CycloneDX SBOMs from Trivy and bom on the node) |
 | | Pin images by digest | `walk cks 7`, `cks-19` |
 | | Permitted registries, signing | `walk cks 8`, `cks-07` for registries. Signing: try [cosign](https://docs.sigstore.dev) with `./lab addon kyverno` |
 | | Static analysis | `walk cks 7`, `cks-17` (fix Dockerfile and manifest findings). KubeLinter, Kubesec and hadolint: [security tools guide](commands/security-tools.md#supply-chain-and-static-analysis) |

@@ -27,6 +27,20 @@ for i in $(kubectl get pods -n NS -o jsonpath='{.items[*].spec.containers[*].ima
   echo "== $i"; trivy image -q --severity CRITICAL "$i" | grep -c CVE- ; done
 ```
 
+## bom: SPDX SBOMs from the Kubernetes project
+
+`bom` is the SBOM tool the Kubernetes project builds its own release SBOMs with, and its documentation is
+[kubernetes-sigs.github.io/bom](https://kubernetes-sigs.github.io/bom/). It writes only SPDX: for CycloneDX, use
+Trivy. Practise both in exercise `cks-22`.
+
+| Command | What it does |
+|---|---|
+| `bom generate --image IMAGE --output sbom.spdx.json` | Pulls the image from its registry and writes an SPDX 2.3 JSON SBOM: the image, its layers, and the OS packages in them (Alpine, Debian and RPM-based). For an image built for several platforms, it lists the packages of every platform. Short flags: `-i`, `-o`. |
+| `bom generate --format tag-value -i IMAGE -o sbom.spdx` | The SPDX text form instead, with `PackageName:` and `PackageVersion:` lines. |
+| `bom generate --dirs DIR -o sbom.spdx.json` | An SBOM of a directory, with the Go modules it finds and their dependencies. `--file` adds single files, and `--image-archive` a `docker save` tarball. |
+| `bom document outline sbom.spdx.json` | Draws the document as a tree: the image, its layers, and the packages in each. |
+| `bom document query sbom.spdx.json 'name:^libcrypto3$' --fields name,version` | Prints each matching package's name and version, such as `libcrypto3 3.3.1-r3`: once per platform for a multi-platform image. `'purl:pkg:apk/*/libcrypto3'` matches by package URL, and `--purl` prints package URLs. |
+
 ## kube-bench: the CIS Kubernetes Benchmark
 
 | Command | What it does |

@@ -6,9 +6,9 @@ namespace: cks-22
 ---
 # Find a banned package with an SBOM
 
-Namespace `cks-22` runs three Deployments: `web`, `cache` and `queue`. `trivy` is installed on the control plane
-node, `kubestronaut-control-plane`. Open a shell there with `./lab node kubestronaut-control-plane`, the lab's
-version of `ssh`.
+Namespace `cks-22` runs three Deployments: `web`, `cache` and `queue`. Two SBOM tools are installed on the control
+plane node, `kubestronaut-control-plane`: `trivy`, and the Kubernetes project's `bom`. Open a shell there with
+`./lab node kubestronaut-control-plane`, the lab's version of `ssh`.
 
 Your security team has banned version `3.3.1-r3` of the `libcrypto3` package.
 
@@ -18,4 +18,5 @@ Your security team has banned version `3.3.1-r3` of the `libcrypto3` package.
    format, at `/opt/sbom/banned.spdx.json`.
 3. Save an SBOM of the `web` Deployment's image, in CycloneDX format, at `/opt/sbom/web.cdx.json`.
 
-Scan the images exactly as the Deployments name them. The node has no `jq`, but `grep` is enough.
+Use either tool where it can do the job: `bom` writes only SPDX. Scan the images exactly as the Deployments name
+them. The node has no `jq`, but `grep` and `bom document query` are enough.

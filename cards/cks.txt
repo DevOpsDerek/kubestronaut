@@ -82,6 +82,9 @@ Trivy: an SBOM in SPDX JSON|trivy image --format spdx-json --output sbom.spdx.js
 Does trivy download its vulnerability database to write an SBOM?|No: SBOM formats turn scanning off and list packages only; add --scanners vuln to include vulnerabilities
 Find which SBOM lists a package version, with no jq|grep -l 'libcrypto3@3.3.1-r3' *.json: every package has a purl, pkg:apk/alpine/NAME@VERSION
 SPDX text form (--format spdx): read a package's version|grep -A2 'PackageName: libcrypto3' sbom.spdx shows PackageVersion two lines below
+bom: an SPDX JSON SBOM of an image|bom generate -i IMG -o sbom.spdx.json (SPDX 2.3 JSON by default; --format tag-value for the text form)
+bom: a package's version in an SBOM|bom document query sbom.spdx.json 'name:^libcrypto3$' --fields name,version
+Which SBOM formats can bom write?|SPDX only, as JSON or tag-value; use trivy for CycloneDX
 Dockerfile: non-root user|USER 10001 (numeric, so runAsNonRoot can verify it)
 Dockerfile: small final image|Multi-stage build; copy only the binary into distroless or scratch
 Digest a Pod actually runs|kubectl get pod NAME -o jsonpath='{.status.containerStatuses[0].imageID}'
