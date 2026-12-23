@@ -3,10 +3,20 @@
 # unless it says otherwise.
 
 chart() { # release namespace chart repo version [helm args...]
-  local rel=$1 ns=$2 name=$3 repo=$4 ver=$5; shift 5
+  local rel=$1 ns=$2 name=$3 repo=$4 ver=$5 dir try rc=0; shift 5
   info "installing $rel ($name $ver)"
-  helm upgrade --install "$rel" "$name" --repo "$repo" --version "$ver" \
-    --namespace "$ns" --create-namespace --wait --timeout 10m "$@" >/dev/null
+  # Download first, and try again after a network error, which would otherwise fail the whole setup.
+  dir=$(mktemp -d)
+  for try in 1 2 3; do
+    helm pull "$name" --repo "$repo" --version "$ver" --destination "$dir" >/dev/null && break
+    ((try < 3)) || { rm -rf "$dir"; die "could not download the $name chart $ver from $repo"; }
+    echo "download failed; trying again in 15 seconds" >&2
+    sleep 15
+  done
+  helm upgrade --install "$rel" "$dir"/*.tgz \
+    --namespace "$ns" --create-namespace --wait --timeout 10m "$@" >/dev/null || rc=$?
+  rm -rf "$dir"
+  return "$rc"
 }
 
 cilium_args() {
@@ -35,7 +45,7 @@ addon_cilium() { # extra helm args are passed through and remembered by later up
 
 addon_core() {
   info "installing Gateway API CRDs ($GATEWAY_API_VERSION)"
-  kubectl apply --server-side -f \
+  retry 90 kubectl apply --server-side -f \
     "https://github.com/kubernetes-sigs/gateway-api/releases/download/$GATEWAY_API_VERSION/standard-install.yaml" >/dev/null
   if [[ $TARGET == local ]]; then # AKS ships metrics-server
     local ms
