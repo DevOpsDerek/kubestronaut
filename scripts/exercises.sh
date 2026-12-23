@@ -23,7 +23,7 @@ supported() {
     echo "needs Cilium (LOCAL_CNI=cilium)"; return 1
   fi
 }
-run() { (cd "$DIR" && bash -c 'set -euo pipefail; source "$1/scripts/lib.sh"; source "$1/scripts/addons.sh"; source "$1/scripts/kubeadm.sh"; source "./$2"' _ "$ROOT" "$1"); }
+run() { (cd "$DIR" && bash -c 'set -euo pipefail; source "$1/scripts/lib.sh"; source "$1/scripts/addons.sh"; source "$1/scripts/kubeadm.sh"; source "$1/scripts/router.sh"; source "./$2"' _ "$ROOT" "$1"); }
 
 ex_list() {
   local e d mark last=''

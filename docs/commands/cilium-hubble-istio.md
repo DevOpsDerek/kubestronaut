@@ -2,7 +2,7 @@
 
 The CKNE goes beyond standard Kubernetes objects into the CNI and service mesh. This lab's local cluster runs
 Cilium with Hubble, and `./lab addon istio` adds Istio. Lab exercises: `ckne-05`, `ckne-06`, `ckne-08`,
-`ckne-09`, `ckne-10`.
+`ckne-09`, `ckne-10`, `ckne-22`.
 
 ## The two Cilium commands
 
@@ -66,6 +66,27 @@ then only shows that node's flows.
 |---|---|
 | `CiliumNetworkPolicy` | L7 rules (HTTP methods and paths, DNS names), `toFQDNs`, `toEntities` (`world`, `cluster`, `host`), explicit deny rules (`ingressDeny`, `egressDeny`). Namespaced. |
 | `CiliumClusterwideNetworkPolicy` | The same, cluster-wide; can also select nodes (host firewall). |
+
+## BGP and LoadBalancer addresses
+
+Cilium's BGP control plane announces Pod ranges and Service addresses to routers outside the cluster. It is off
+unless Helm value `bgpControlPlane.enabled` is true (this lab's local cluster has it on). Walkthrough
+`./lab walk ckne 9` and exercise `ckne-22` use it with a router from `./lab router up`.
+
+| Command or object | What it does |
+|---|---|
+| `CiliumBGPClusterConfig` | Which nodes speak BGP (`nodeSelector`), from which AS (`localASN`), and their peers (`peerAddress`, `peerASN`, `peerConfigRef`). |
+| `CiliumBGPPeerConfig` | How to talk to a peer: address `families`, timers, password, multihop, and which advertisements it gets, by label. |
+| `CiliumBGPAdvertisement` | What to announce: `PodCIDR`, or `Service` with `addresses` (`LoadBalancerIP`, `ClusterIP`, `ExternalIP`) and a Service `selector`. |
+| `CiliumLoadBalancerIPPool` | Addresses for LoadBalancer Services (`blocks` of `cidr`, or `start` and `stop`), limited by `serviceSelector`. |
+| `kubectl get ciliumbgpnodeconfigs` | One per selected node, made by the operator. Its status has each peer's `peeringState`. |
+| `kubectl get ciliumloadbalancerippool` | Each pool, whether it is `CONFLICTING`, and how many addresses are free. |
+| `cilium-dbg shell -- bgp/peers` | This node's sessions: state, uptime, routes received and advertised. The older `cilium-dbg bgp peers` still works, with a deprecation warning. |
+| `cilium-dbg shell -- bgp/routes` | The routes this node announces. |
+
+On the router side, FRR's `vtysh -c 'show bgp summary'` lists the sessions and `vtysh -c 'show ip route bgp'` the
+routes it learned. With `externalTrafficPolicy: Local`, only nodes with a ready endpoint announce a Service's
+address.
 
 ## istioctl
 

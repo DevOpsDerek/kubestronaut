@@ -111,7 +111,7 @@ several exams is worth doing for each of them.
 | | Troubleshoot Service traffic | `walk cka 6`, `cka-03`, `ckne-01` |
 | | Gateway API | `walk ckne 4`, `cka-04`, `ckne-03`, `ckne-04`, `ckne-14`, `ckne-21`, [guide](commands/ingress-and-gateway-api.md) |
 | **Advanced traffic management (20%)** | Optimize LLM traffic | **Not covered**: read the [Gateway API Inference Extension](https://gateway-api-inference-extension.sigs.k8s.io/) |
-| | Routing to expose networks | **Not covered**: read about [Cilium BGP](https://docs.cilium.io/en/stable/network/bgp-control-plane/bgp-control-plane/) |
+| | Routing to expose networks | `walk ckne 9`, `ckne-22`: Cilium's BGP announces Pod ranges and LoadBalancer addresses to an FRR router beside the local cluster (`./lab router`) |
 | | Egress gateways | `ckne-06` |
 | | Cross-cluster discovery and load balancing | **Not covered**, needs two clusters: see [Cluster Mesh](https://docs.cilium.io/en/stable/network/clustermesh/clustermesh/) |
 | **Network security and policy (25%)** | Network policies | `walk ckne 3`, `walk ckne 5`, `walk ckne 8`, `cks-02`, `ckne-05`, `ckne-13`, `ckne-17` (default deny with egress), `ckne-18` (cluster-wide) |

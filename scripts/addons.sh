@@ -21,7 +21,10 @@ chart() { # release namespace chart repo version [helm args...]
 
 cilium_args() {
   echo "--set ipam.mode=cluster-pool --set ipam.operator.clusterPoolIPv4PodCIDRList={10.244.0.0/16}"
-  echo "--set rollOutCiliumPods=true --set operator.replicas=1 --set hubble.relay.enabled=true"
+  # Restart the agents and the operator when the configuration changes: the operator registers the CRDs that
+  # features such as BGP need, and the agents wait for them.
+  echo "--set rollOutCiliumPods=true --set operator.rollOutPods=true --set operator.replicas=1"
+  echo "--set hubble.relay.enabled=true"
   if [[ $TARGET == aks ]]; then
     # AKS always runs kube-proxy, so leave Services to it.
     echo "--set aksbyocni.enabled=true --set kubeProxyReplacement=false"
@@ -34,6 +37,8 @@ cilium_args() {
     echo "--set bpf.hostLegacyRouting=true"
     # Needed by the egress gateway exercise; both require kube-proxy replacement.
     echo "--set bpf.masquerade=true --set egressGateway.enabled=true"
+    # BGP, for the walkthrough and exercise with an outside router (./lab router). Idle until configured.
+    echo "--set bgpControlPlane.enabled=true"
   fi
 }
 
