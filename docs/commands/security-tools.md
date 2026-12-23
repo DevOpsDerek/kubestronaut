@@ -1,8 +1,9 @@
 # Security tools for the CKS
 
 The CKS expects you to use a handful of security tools from the command line: scanners, benchmarks, runtime
-detection and kernel confinement. This guide covers what each command does. The exam environment has the tools
-installed; in this lab, `./lab addon falco` and `./lab addon trivy` install some of them (see `./lab addon`).
+detection, kernel confinement, sandboxes and policy engines. This guide covers what each command does. The exam
+environment has the tools installed; in this lab, `./lab addon falco`, `./lab addon trivy` and `./lab addon kyverno`
+install some of them (see `./lab addon`).
 
 ## Trivy: scan images and configuration
 
@@ -78,6 +79,89 @@ name is the one inside the profile file (`profile my-profile ...`), which may di
 
 Lab exercise: `cks-10`.
 
+## Linux capabilities
+
+Root's powers are split into about 40 capabilities, such as `NET_ADMIN` (change network settings) and `SYS_ADMIN`
+(mount file systems, and much more). A container starts with a reduced set, and `securityContext.capabilities`
+changes it for each container.
+
+| Command | What it does |
+|---|---|
+| `grep Cap /proc/1/status` | The capability sets of the container's main process, as hex masks. `CapEff` is what it can use now; `CapBnd` is the most it can ever get. Works in any image: `kubectl exec POD -- grep Cap /proc/1/status`. |
+| `capsh --decode=00000000a80425fb` | Turns a mask into names. It comes with libcap and is on the lab's nodes (`./lab node`); most images do not have it. |
+| `getpcaps PID` | A running process's capabilities, by name (also from libcap, when installed). |
+| `getcap FILE`, `setcap cap_net_raw+ep FILE` | File capabilities: a program that gains a capability when it starts, instead of being setuid root. `getcap -r / 2>/dev/null` finds them all. |
+
+What a container gets on this lab's nodes (containerd 2), measured with `grep CapEff /proc/1/status`:
+
+| `securityContext` | `CapEff` | Result |
+|---|---|---|
+| Nothing set | `00000000a80425fb` | 14 capabilities: `CHOWN`, `DAC_OVERRIDE`, `FOWNER`, `FSETID`, `KILL`, `SETGID`, `SETUID`, `SETPCAP`, `NET_BIND_SERVICE`, `NET_RAW`, `SYS_CHROOT`, `MKNOD`, `AUDIT_WRITE`, `SETFCAP`. |
+| `capabilities: {drop: [ALL]}` | `0000000000000000` | None. The process can still be UID 0, but `chown` fails with "Operation not permitted", and busybox `ping` with "permission denied (are you root?)". |
+| `capabilities: {drop: [ALL], add: [NET_ADMIN]}` | `0000000000001000` | `NET_ADMIN` only: `ip link set eth0 mtu 1400` works. With the default set it fails with "Operation not permitted". |
+| The same, plus `runAsUser: 1000` | `0000000000000000` | Nothing. `CapBnd` lists `NET_ADMIN`, but a non-root process does not get added capabilities, so the same command fails. |
+| `privileged: true` | `000001ffffffffff` | Every capability, every host device, and no seccomp or AppArmor confinement: as good as root on the node. |
+
+Points the exams test:
+
+- Names in a Pod spec have no `CAP_` prefix: `NET_ADMIN`, not `CAP_NET_ADMIN`.
+- The pattern is `drop: [ALL]`, then `add` only what is needed. The `restricted` Pod Security level requires
+  `drop: [ALL]` and allows adding back only `NET_BIND_SERVICE`. `baseline` refuses any `add` outside the usual
+  defaults, `NET_RAW` included: `non-default capabilities (container "c" must not include "NET_ADMIN" in
+  securityContext.capabilities.add)`.
+- `allowPrivilegeEscalation: false` sets the kernel's `no_new_privs` flag, so setuid programs and file capabilities
+  can no longer raise a process's privileges. The API refuses it together with `privileged: true`.
+- Low ports no longer need a capability on containerd 2. It sets `net.ipv4.ip_unprivileged_port_start=0` in every
+  Pod, so a process running as UID 1000 can listen on port 80 without `NET_BIND_SERVICE` (checked in this lab). It
+  also sets `ping_group_range`, so a `ping` that uses ICMP sockets works without `NET_RAW`; busybox's does not.
+
+Lab exercise: `cks-09` (find privileged containers and host mounts).
+
+## Sandboxed runtimes: gVisor and Kata
+
+Ordinary containers share the node's kernel, so a kernel bug can be a way out. A sandboxed runtime adds a second
+boundary: gVisor (`runsc`) answers system calls with its own kernel written in Go, and Kata Containers runs each Pod
+in a small virtual machine. Kubernetes picks the runtime for each Pod through a RuntimeClass.
+
+| Command or field | What it does |
+|---|---|
+| `kubectl get runtimeclass` | RuntimeClasses and their `HANDLER`: the name of a runtime configured in containerd on the nodes. |
+| `spec.runtimeClassName: gvisor` | Runs the Pod with that RuntimeClass. If the RuntimeClass does not exist, the Pod is refused: `pod rejected: RuntimeClass "gvisor" not found`. |
+| `kubectl describe pod POD` | If the node has no runtime by that handler name, the Pod stays `ContainerCreating` with `FailedCreatePodSandBox ... no runtime for "runsc" is configured`. |
+| `runsc --version` | On a node: checks gVisor is installed. `kata-runtime --version` for Kata. |
+| `/etc/containerd/config.toml` | Where handlers are defined (below). Restart containerd after a change: `systemctl restart containerd`. |
+| `containerd config dump \| grep runtimes` | The configuration containerd actually uses, after its defaults and any format upgrade. |
+| `kubectl exec POD -- dmesg` | Under gVisor, prints gVisor's own short boot log ("Starting gVisor..."). In an ordinary container it fails: `dmesg: klogctl: Operation not permitted`. |
+| `kubectl exec POD -- uname -r` | Under gVisor or Kata the kernel version differs from the node's. |
+
+containerd names each runtime in a section of its config file. The last part of the section name is the handler:
+
+```toml
+# Version 2 files (kind's nodes, and many older clusters)
+[plugins."io.containerd.grpc.v1.cri".containerd.runtimes.runsc]
+  runtime_type = "io.containerd.runsc.v1"
+
+# Version 3 and later (containerd 2)
+[plugins.'io.containerd.cri.v1.runtime'.containerd.runtimes.runsc]
+  runtime_type = "io.containerd.runsc.v1"
+```
+
+Kata uses `runtime_type = "io.containerd.kata.v2"`. A RuntimeClass for the gVisor handler above:
+
+```yaml
+apiVersion: node.k8s.io/v1
+kind: RuntimeClass
+metadata:
+  name: gvisor                    # what Pods put in runtimeClassName
+handler: runsc                    # the runtime's name in containerd's config
+scheduling:
+  nodeSelector: {sandbox: "true"} # added to every Pod that uses it, so they land on prepared nodes
+overhead:
+  podFixed: {cpu: 100m, memory: 64Mi}  # the sandbox's own cost, counted when scheduling
+```
+
+Lab exercise: `cks-12`.
+
 ## Supply chain and static analysis
 
 | Command | What it does |
@@ -91,6 +175,86 @@ Lab exercise: `cks-10`.
 | `kubectl-who-can create pods`, `rbac-tool` | Find who has a permission (if installed). |
 | `sha512sum kubelet` | Compare a binary with the checksum published for its release, to detect tampering. |
 
+## Policy engines: Kyverno and Gatekeeper
+
+Both run as admission webhooks, and both also scan existing resources in the background. Kubernetes' own
+ValidatingAdmissionPolicy does the validating part with CEL and no add-on: see CKS walkthrough 8 (`./lab walk cks 8`).
+
+To test any of them without changing anything, `kubectl apply --dry-run=server -f pod.yaml` sends the object through
+admission, webhooks included, and does not save it. A refusal looks the same as for a real request.
+
+### Kyverno
+
+`./lab addon kyverno` installs Kyverno 1.20. Its policies are `ValidatingPolicy`, `MutatingPolicy`,
+`GeneratingPolicy` and `ImageValidatingPolicy` (API group `policies.kyverno.io`), with rules written in CEL.
+Kyverno 1.20 refuses to create or change the older `ClusterPolicy` and `Policy` (`kyverno.io/v1`) and no longer
+applies them, although it still lists and deletes them. Most courses and older posts use the old format, with
+`validationFailureAction: Enforce`.
+
+This policy was tested in the lab:
+
+```yaml
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: require-team-label
+spec:
+  validationActions: [Deny]       # [Audit] lets requests through and only reports them
+  matchConstraints:
+    resourceRules:
+    - apiGroups: [""]
+      apiVersions: [v1]
+      operations: [CREATE, UPDATE]
+      resources: [pods]
+    namespaceSelector:
+      matchLabels: {kubernetes.io/metadata.name: shop}
+  validations:
+  - expression: "has(object.metadata.labels) && 'team' in object.metadata.labels"
+    message: Pods need a team label.
+```
+
+A Pod without the label is refused with `admission webhook "vpol.validate.kyverno.svc-fail" denied the request:
+Policy require-team-label failed: Pods need a team label.`
+
+| Command | What it does |
+|---|---|
+| `kubectl get validatingpolicies` | Kyverno's policies and whether each is `READY`. Also `mutatingpolicies`, `generatingpolicies` and `imagevalidatingpolicies`. |
+| `kubectl get clusterpolicies,policies -A` | Policies in the old format. Kyverno 1.20 no longer applies them. |
+| `kubectl get policyreport -A` | Results of the background scan: `PASS` and `FAIL` counts for each resource. |
+| `kubectl -n NS get policyreport -o jsonpath='{range .items[*].results[*]}{.policy}{" "}{.result}{" "}{.message}{"\n"}{end}'` | Which policy failed, and why. |
+
+`helm uninstall kyverno -n kyverno` leaves the webhook configuration `kyverno-cleanup-validating-webhook-cfg` and some
+CRDs behind. The webhook has `failurePolicy: Fail` and nothing left to answer it, so delete it too.
+
+### OPA Gatekeeper
+
+Gatekeeper is not a lab add-on, but its commands are worth knowing. A **ConstraintTemplate** holds the logic, written
+in Rego, and creates a new kind of resource. A **Constraint** of that kind puts it to use, with parameters and a
+`match` section.
+
+| Command or field | What it does |
+|---|---|
+| `kubectl get constrainttemplates` | The policy kinds installed. Each one adds a CRD named after its kind. |
+| `kubectl get constraints` | Every Constraint, whatever its kind. |
+| `kubectl get k8srequiredlabels NAME -o yaml` | One Constraint: `spec.match` (kinds, namespaces, label selectors), `spec.parameters`, and the audit's findings in `status`. |
+| `kubectl get k8srequiredlabels NAME -o jsonpath='{.status.totalViolations}'` | How many existing resources break it. `.status.violations` lists them (up to 20 by default). |
+| `spec.enforcementAction` | `deny` (the default) refuses the request, `warn` allows it with a warning, and `dryrun` only records it in the audit. |
+
+```yaml
+apiVersion: constraints.gatekeeper.sh/v1beta1
+kind: K8sRequiredLabels           # the kind its ConstraintTemplate created
+metadata:
+  name: pods-need-team
+spec:
+  enforcementAction: dryrun       # find out what it would block before it blocks anything
+  match:
+    kinds:
+    - apiGroups: [""]
+      kinds: [Pod]
+    namespaces: [shop]
+  parameters: {}                  # whatever the template's schema defines
+```
+
 ## Quick reference: where things are configured
 
 | Control | Where |
@@ -101,3 +265,6 @@ Lab exercise: `cks-10`.
 | ImagePolicyWebhook | `--admission-control-config-file` pointing at an AdmissionConfiguration |
 | Pod Security | Namespace labels `pod-security.kubernetes.io/enforce=...`. Lab: `cks-01` |
 | Kubelet authentication | `/var/lib/kubelet/config.yaml`. Lab: `cks-11` |
+| Capabilities, privileged mode | `securityContext` of each container. Lab: `cks-09` |
+| Sandboxed runtime | A RuntimeClass, plus a handler in `/etc/containerd/config.toml` on the nodes. Lab: `cks-12` |
+| Policy engine | Kyverno `ValidatingPolicy`, or a Gatekeeper ConstraintTemplate and Constraint |
