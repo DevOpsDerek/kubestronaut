@@ -121,7 +121,7 @@ Check yourself:
 4. A Dockerfile has `ENV DB_PASSWORD=...` in an early layer, removed in a later one. Is the password gone from the
    image?
 
-Then practise: `./lab begin cks-19` (pin by digest), `./lab begin cks-17` (fix static analysis findings) and
-`./lab begin cks-07` (trusted registry).
+Then practise: `./lab begin cks-19` (pin by digest), `./lab begin cks-22` (find a banned package with an SBOM),
+`./lab begin cks-17` (fix static analysis findings) and `./lab begin cks-07` (trusted registry).
 
 Clean up: `kubectl delete namespace walk`

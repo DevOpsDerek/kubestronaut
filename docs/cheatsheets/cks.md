@@ -125,6 +125,8 @@ Look for wildcards, `create pods`, `pods/exec`, reading Secrets, `escalate`, `bi
 ```bash
 trivy image --severity HIGH,CRITICAL nginx:1.29
 trivy image --format cyclonedx -o sbom.json nginx:1.29
+trivy image --format spdx-json -o sbom.spdx.json nginx:1.29   # SPDX instead; no vulnerability database needed
+grep -l 'libcrypto3@3.3.1-r3' *.json                          # which SBOM lists a package version (its purl)
 trivy sbom sbom.json
 kube-linter lint app.yaml
 kubesec scan app.yaml

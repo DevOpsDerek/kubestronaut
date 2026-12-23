@@ -14,7 +14,9 @@ install some of them (see `./lab addon`).
 | `trivy image --ignore-unfixed IMAGE` | Hides vulnerabilities with no fix available yet. |
 | `trivy image --exit-code 1 --severity CRITICAL IMAGE` | Fails (exit code 1) if any are found: how pipelines block bad images. |
 | `trivy image -q -f json IMAGE \| jq` | JSON output, for scripting. `--format table` is the default. |
-| `trivy image --format cyclonedx -o sbom.json IMAGE` | Produces an SBOM (software bill of materials). `spdx-json` also works. |
+| `trivy image --format cyclonedx -o sbom.json IMAGE` | Produces an SBOM (software bill of materials). `--format spdx-json` writes SPDX JSON, and `--format spdx` the SPDX text form. SBOM formats turn scanning off and list packages only, so no vulnerability database is downloaded; add `--scanners vuln` to include vulnerabilities. |
+| `grep -l 'libcrypto3@3.3.1-r3' *.json` | Finds which SBOMs list a package version. Every package has a purl (package URL), such as `pkg:apk/alpine/libcrypto3@3.3.1-r3`, that holds its name and version, so `grep` works where `jq` is not installed. |
+| `trivy sbom sbom.json` | Scans an SBOM for vulnerabilities, without pulling the image again. |
 | `trivy config ./manifests/` | Scans Kubernetes YAML, Dockerfiles and Terraform for misconfigurations. |
 | `trivy fs .` | Scans a folder (dependencies and secrets). |
 

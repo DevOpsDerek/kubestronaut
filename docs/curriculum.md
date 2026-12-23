@@ -88,7 +88,7 @@ several exams is worth doing for each of them.
 | | Isolation and sandboxed containers | `cks-12` (RuntimeClass with scheduling). gVisor itself is not installed, so the lab uses the `runc` handler |
 | | Pod-to-pod encryption | `walk cks 11`, `ckne-08`, `ckne-10` |
 | **Supply chain security (20%)** | Small base images | `walk cks 7` (compares scans of a Debian and an Alpine image) |
-| | SBOMs and the supply chain | `walk cks 7` |
+| | SBOMs and the supply chain | `walk cks 7`, `cks-22` (find the image with a banned package version, with SPDX and CycloneDX SBOMs from Trivy on the node) |
 | | Pin images by digest | `walk cks 7`, `cks-19` |
 | | Permitted registries, signing | `walk cks 8`, `cks-07` for registries. Signing: try [cosign](https://docs.sigstore.dev) with `./lab addon kyverno` |
 | | Static analysis | `walk cks 7`, `cks-17` (fix Dockerfile and manifest findings). KubeLinter, Kubesec and hadolint: [security tools guide](commands/security-tools.md#supply-chain-and-static-analysis) |
@@ -143,5 +143,5 @@ Multiple choice. `./lab quiz kcsa` covers all six domains.
 | **Cluster component security (22%)** | `walk kcsa 9`, `5`, `6` | `cka-05`, `cks-04`, `cks-18` |
 | **Security fundamentals (22%)** | `walk kcsa 1`, `2`, `3`, `4`, `10` | `cks-01`, `cks-02`, `cks-03`, `cks-05` |
 | **Threat model (16%)** | `walk kcsa 3`, `7`, `8`, `11` (STRIDE) | `cks-05`, `./lab addon falco` |
-| **Platform security (16%)** | `walk kcsa 7`, `9` (PKI), `10` (admission), `walk cks 7` (supply chain); [security projects](cncf-projects.md#security-identity-and-policy) | `cks-07`, `ckne-08`, `./lab addon trivy` |
+| **Platform security (16%)** | `walk kcsa 7`, `9` (PKI), `10` (admission), `walk cks 7` (supply chain); [security projects](cncf-projects.md#security-identity-and-policy) | `cks-07`, `cks-22`, `ckne-08`, `./lab addon trivy` |
 | **Compliance and frameworks (10%)** | `walk kcsa 11`, `walk cks 2` | |

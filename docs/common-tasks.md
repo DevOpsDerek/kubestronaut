@@ -81,14 +81,14 @@ tools are worth knowing.
 | 1 | Make a workload meet a Pod Security Standard | `cks-01` | 7 min |
 | 1 | Default-deny policies; block the metadata endpoint | `cks-02`, `cks-08`, `ckne-05` | 8 min |
 | 1 | Reduce RBAC and stop mounting tokens | `cks-05` | 6 min |
-| 2 | Falco: find the offending Pod, change a rule's output | `./lab addon falco` | 8 min |
-| 2 | Scan images; produce an SBOM; remove the worst image | Trivy, `bom` | 6 min |
+| 2 | Falco: find the offending Pod, change a rule's output | `cks-15` (find the Pod from its process); `./lab addon falco` for the rules | 8 min |
+| 2 | Scan images; produce an SBOM; remove the worst image | `cks-22`; walkthrough `cks 7` | 8 min |
 | 2 | Fix findings from the CIS benchmark | `cks-20`, `cks-11` (kubelet); walkthrough `cks 2` | 10 min |
 | 2 | Ingress with TLS; pod-to-pod encryption or mTLS | `cks-06`, `ckne-08`, `ckne-10` | 7 min |
 | 2 | Restrict registries with an admission policy | `cks-07` | 10 min |
-| 3 | seccomp or AppArmor profile; gVisor RuntimeClass | `cks-01` for seccomp | 7 min |
-| 3 | Fix an insecure Dockerfile or manifest | Try KubeLinter | 5 min |
-| 3 | Upgrade a node; verify a binary's checksum | [Cheat sheet](cheatsheets/cks.md) | 8 min |
+| 3 | seccomp or AppArmor profile; gVisor RuntimeClass | `cks-10` (seccomp profile), `cks-12` (RuntimeClass) | 7 min |
+| 3 | Fix an insecure Dockerfile or manifest | `cks-17` | 5 min |
+| 3 | Upgrade a node; verify a binary's checksum | `cka-21` (upgrade), `cks-21` (checksums) | 8 min |
 
 ## KCNA
 
