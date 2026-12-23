@@ -10,6 +10,8 @@ source "$ROOT/scripts/addons.sh"
 source "$ROOT/scripts/exercises.sh"
 # shellcheck source=scripts/kubeadm.sh
 source "$ROOT/scripts/kubeadm.sh"
+# shellcheck source=scripts/router.sh
+source "$ROOT/scripts/router.sh"
 # shellcheck source=scripts/mock.sh
 source "$ROOT/scripts/mock.sh"
 # shellcheck source=scripts/quiz.sh
@@ -32,6 +34,7 @@ Clusters        (target is 'local' or 'aks'; leave it out to use the selected on
   ./lab node [name]        open a root shell on a local node (default: control plane)
   ./lab addon <name>       install one of: $ADDONS
   ./lab kubeadm <command>  bare nodes to build and upgrade a cluster with kubeadm yourself: nodes, cluster, status, down
+  ./lab router <command>   an outside BGP router next to the local cluster: up, status, down, shell
 
 Exercises
   ./lab list [exam]        list exercises and your progress (cka ckad cks ckne)
@@ -213,6 +216,9 @@ cmd_status() {
   if command -v docker >/dev/null && kadm_exists 2>/dev/null; then
     echo "kubeadm practice nodes: $(docker ps -a --filter "label=$KADM_LABEL" --format '{{.Names}} {{.State}}' | sort | paste -sd, - | sed 's/,/, /g')"
   fi
+  if command -v docker >/dev/null && router_exists 2>/dev/null; then
+    echo "outside BGP router: $ROUTER $(docker inspect -f '{{.State.Status}}' "$ROUTER")"
+  fi
   if command -v az >/dev/null && az account show >/dev/null 2>&1; then
     ARM_SUBSCRIPTION_ID=${ARM_SUBSCRIPTION_ID:-$(az account show --query id -o tsv)}
     local power
@@ -253,7 +259,7 @@ main() {
   cmd=${1:-help}
   if (($#)); then shift; fi
   case "$cmd" in
-    up | down | plan | connect | stop | start | status | shell | node | addon | mock | kubeadm) "cmd_$cmd" "$@" ;;
+    up | down | plan | connect | stop | start | status | shell | node | addon | mock | kubeadm | router) "cmd_$cmd" "$@" ;;
     use) set_target "${1:-}"; echo "$TARGET" >"$STATE/target"; info "selected $TARGET" ;;
     begin | check | solution | reset | test) need kubectl; mock_guard "$cmd" "$@"; "ex_$cmd" "$@" ;;
     list | quiz | cards | walk) "ex_$cmd" "$@" ;;

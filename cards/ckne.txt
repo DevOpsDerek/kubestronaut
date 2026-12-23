@@ -104,3 +104,11 @@ Find a Pod's veth on the node|cat /sys/class/net/eth0/iflink in the Pod, then ip
 Cilium policy enforcement modes|default (enforce once a policy selects the endpoint), always, never
 Istio ambient data plane|ztunnel on each node for L4 and mTLS; waypoint proxies for L7
 Where plain NetworkPolicy falls short|No DNS names, no L7, no logging, no cluster-wide or deny rules: use CNI policies
+BGP: which Cilium object lists the peers|CiliumBGPClusterConfig: nodeSelector, localASN, and peers with peerASN, peerAddress and peerConfigRef
+BGP sessions up, but the router learns nothing|The CiliumBGPPeerConfig's advertisements selector must match the CiliumBGPAdvertisement's labels
+Announce LoadBalancer IPs over BGP|CiliumBGPAdvertisement: advertisementType Service, service.addresses [LoadBalancerIP], and a selector for the Services
+LoadBalancer Service stays pending with Cilium|No CiliumLoadBalancerIPPool serves it: check the pool's serviceSelector against the Service's labels
+BGP and externalTrafficPolicy: Local|Only nodes with a ready endpoint announce the Service's address
+A Cilium agent's BGP sessions and routes|kubectl -n kube-system exec ds/cilium -- cilium-dbg shell -- bgp/peers (and bgp/routes)
+BGP state of every node|kubectl get ciliumbgpnodeconfigs; status.bgpInstances[].peers[].peeringState
+FRR router: sessions and learned routes|vtysh -c 'show bgp summary'; vtysh -c 'show ip route bgp'

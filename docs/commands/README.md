@@ -20,7 +20,7 @@ the reference per tool.
 | [Docker and Podman](containers.md) | Building, running, tagging, saving images; a safe Dockerfile | CKAD, CKS |
 | [Security tools](security-tools.md) | Trivy, kube-bench, Falco, AppArmor, seccomp, Linux capabilities, gVisor and RuntimeClass, cosign, kubesec, KubeLinter, hadolint, Kyverno, Gatekeeper | CKS, KCSA |
 | [Host hardening](host-hardening.md) | Ports, services, packages, users, SSH, file permissions, kernel modules, sysctl, firewall, binary checksums | CKS |
-| [cilium, hubble and istioctl](cilium-hubble-istio.md) | Cilium status and datapath, Hubble flows, Istio proxies and policies | CKNE |
+| [cilium, hubble and istioctl](cilium-hubble-istio.md) | Cilium status and datapath, Hubble flows, BGP and LoadBalancer addresses, Istio proxies and policies | CKNE |
 | [vim and tmux](vim-and-tmux.md) | Setting vim up for YAML, the keys you need, splitting the terminal | All |
 
 Every command can be tried on the lab cluster (`./lab up local`). For node-level tools, get a shell on a node

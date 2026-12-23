@@ -1,6 +1,6 @@
 # weight|how many tasks|domain|exercises to draw from
 25|3|Service networking and DNS|ckne-01 ckne-02 ckne-04 ckne-11 cka-04 ckne-15 ckne-16
 25|3|Network security and policy|ckne-03 ckne-05 ckne-08 ckne-10 ckne-12 ckne-13 cks-02 ckne-17 ckne-18
-20|2|Advanced traffic management|ckne-06 ckne-14 ckne-21
+20|2|Advanced traffic management|ckne-06 ckne-14 ckne-21 ckne-22
 15|1|Core infrastructure and CNI|ckne-07 ckne-20
 15|1|Observability|ckne-09 ckne-19

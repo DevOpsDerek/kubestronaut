@@ -198,7 +198,7 @@ and `endpoints`. Used for databases and other systems outside the cluster.
 |---|---|
 | Multus | Extra interfaces: a NetworkAttachmentDefinition plus the annotation `k8s.v1.cni.cncf.io/networks` |
 | Egress gateway | Traffic to chosen destinations leaves from one known node IP |
-| BGP | Announces Pod or Service addresses to routers |
+| BGP | Announces Pod or Service addresses to routers. Cilium: CiliumBGPClusterConfig (nodes, AS, peers), CiliumBGPPeerConfig (families, which advertisements), CiliumBGPAdvertisement (`PodCIDR`, `Service`); addresses from a CiliumLoadBalancerIPPool. `walk ckne 9` |
 | Cluster Mesh | Joins clusters; needs unique cluster IDs and Pod CIDRs that do not overlap. Share a Service with `service.cilium.io/global: "true"` |
 | Multi-Cluster Services API | The vendor-neutral way: ServiceExport and ServiceImport, `<svc>.<ns>.svc.clusterset.local` |
 | LLM traffic | The Inference Extension adds InferencePool, which routes by model server load rather than round robin |

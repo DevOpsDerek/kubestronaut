@@ -71,3 +71,5 @@ in well under a minute. It also survives restarting Docker.
 - The cluster is already built, by kind. To practise `kubeadm init`, `join` and `upgrade`, use the kubeadm
   practice nodes: `./lab kubeadm nodes` (empty) or `./lab kubeadm cluster` (built, one minor version behind). They
   run beside this cluster, need about 1 GiB of memory, and are explained in `./lab walk cka 11` and `12`.
+- There is no data centre network to announce routes to, so `./lab router up` adds one router (FRR, in a
+  container on the nodes' Docker network) for Cilium's BGP to peer with. See `./lab walk ckne 9`.
