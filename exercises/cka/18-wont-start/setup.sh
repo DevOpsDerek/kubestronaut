@@ -39,3 +39,6 @@ spec:
               valueFrom: { configMapKeyRef: { name: settings, key: MODE } }
 YAML
 kubectl -n cka-18 wait --for=condition=Ready pod/queue --timeout=120s
+# Start the task once the workers are stuck in their init container, as the task describes.
+waiting() { kubectl -n cka-18 logs deploy/worker -c wait-for-queue 2>/dev/null | grep -q 'waiting for queue'; }
+retry 120 waiting
