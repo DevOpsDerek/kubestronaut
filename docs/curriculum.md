@@ -31,8 +31,8 @@ several exams is worth doing for each of them.
 | **Services and networking (20%)** | Pod connectivity | `walk ckne 6`, `ckne-05`, `ckne-09` |
 | | Network policies | `walk ckad 10`, `cks-02`, `ckad-14` |
 | | Service types and endpoints | `walk ckad 11`, `walk ckne 7`, `cka-03`, `ckne-01` |
-| | Gateway API | `walk ckne 4`, `cka-04`, `ckne-03`, `ckne-04` |
-| | Ingress | `walk ckad 11`, `ckad-12`, `cks-06` |
+| | Gateway API | `walk ckne 4`, `cka-04`, `ckne-03`, `ckne-04`, [guide](commands/ingress-and-gateway-api.md) |
+| | Ingress | `walk ckad 11`, `ckad-12`, `cks-06`, [guide](commands/ingress-and-gateway-api.md) |
 | | CoreDNS | `walk ckne 2`, `ckne-02` |
 | **Storage (10%)** | Storage classes and dynamic provisioning | `walk cka 7`, `cka-02`, `cka-19` |
 | | Volume types, access modes, reclaim policies | `walk cka 7`, `cka-10`, `cka-19` |
@@ -66,7 +66,7 @@ several exams is worth doing for each of them.
 | | Application security | `walk kcsa 5`, `ckad-13`, `ckad-05`, `cks-01` |
 | **Services and networking (20%)** | NetworkPolicies | `walk ckad 10`, `ckad-14`, `cks-02` |
 | | Services | `walk ckad 11`, `cka-03`, `ckne-01` |
-| | Ingress | `walk ckad 11`, `ckad-12`, `cks-06` |
+| | Ingress | `walk ckad 11`, `ckad-12`, `cks-06`, [guide](commands/ingress-and-gateway-api.md) |
 
 ## CKS
 
@@ -109,7 +109,7 @@ several exams is worth doing for each of them.
 | | kube-proxy and alternatives | `walk ckne 1`. Try it: compare `LOCAL_CNI=kindnet` (`iptables-save` on a node) with Cilium (`cilium-dbg service list`) |
 | | CoreDNS and Pod DNS names | `walk ckne 2`, `ckne-02`, `ckne-15` (headless Services and StatefulSets) |
 | | Troubleshoot Service traffic | `walk cka 6`, `cka-03`, `ckne-01` |
-| | Gateway API | `walk ckne 4`, `cka-04`, `ckne-03`, `ckne-04`, `ckne-14`, `ckne-21` |
+| | Gateway API | `walk ckne 4`, `cka-04`, `ckne-03`, `ckne-04`, `ckne-14`, `ckne-21`, [guide](commands/ingress-and-gateway-api.md) |
 | **Advanced traffic management (20%)** | Optimize LLM traffic | **Not covered**: read the [Gateway API Inference Extension](https://gateway-api-inference-extension.sigs.k8s.io/) |
 | | Routing to expose networks | **Not covered**: read about [Cilium BGP](https://docs.cilium.io/en/stable/network/bgp-control-plane/bgp-control-plane/) |
 | | Egress gateways | `ckne-06` |

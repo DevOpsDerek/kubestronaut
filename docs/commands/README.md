@@ -13,6 +13,7 @@ the reference per tool.
 | [systemctl and journalctl](systemd-and-logs.md) | Services, logs, the kubelet's files, fixing a NotReady node | CKA, CKS |
 | [kubeadm](kubeadm.md) | Join tokens, certificates, upgrading control plane and worker nodes | CKA |
 | [etcdctl and etcdutl](etcdctl.md) | Snapshot, restore, health, reading raw keys | CKA, CKS |
+| [Ingress and the Gateway API](ingress-and-gateway-api.md) | `kubectl create ingress`, path matching, GatewayClass, Gateway, HTTPRoute matches and filters, ReferenceGrant, why a route does nothing, cert-manager | CKA, CKAD, CKNE |
 | [openssl](openssl.md) | Reading certificates, keys and CSRs, self-signed certificates, testing TLS | CKA, CKS, CKNE |
 | [Helm](helm.md) | Repositories, install, upgrade, values, history, rollback | CKA, CKAD |
 | [Kustomize](kustomize.md) | Bases and overlays, names, labels, images, generators, patches, and the traps | CKA, CKAD |
