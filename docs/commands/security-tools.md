@@ -36,7 +36,24 @@ for i in $(kubectl get pods -n NS -o jsonpath='{.items[*].spec.containers[*].ima
 
 Each FAIL comes with a **Remediation** section naming the file and flag to change (usually in
 `/etc/kubernetes/manifests/kube-apiserver.yaml` or `/var/lib/kubelet/config.yaml`). Fix, wait for the component
-to restart, and run the check again.
+to restart, and run the check again: most checks read the running process's flags (`ps -ef`), not the file, so they
+fail until the kubelet has restarted it.
+
+Failures you can be asked to fix, with the CIS 2.0 numbers that kube-bench uses for Kubernetes 1.35 and later
+(other benchmark versions number them differently):
+
+| Check | Fix |
+|---|---|
+| `1.1.13` administrative kubeconfigs | `chmod 600 /etc/kubernetes/admin.conf /etc/kubernetes/super-admin.conf` |
+| `1.2.6`, `1.2.7`, `1.2.8` API server authorisation | `--authorization-mode=Node,RBAC`, never `AlwaysAllow` |
+| `1.2.15`, `1.3.2`, `1.4.1` profiling | `--profiling=false` on the API server, the controller manager and the scheduler |
+| `1.3.7`, `1.4.2` bind address | `--bind-address=127.0.0.1` on the controller manager and the scheduler |
+| `2.2` etcd client certificates | `--client-cert-auth=true` in `/etc/kubernetes/manifests/etcd.yaml` |
+| `4.2.x` kubelet | `authentication.anonymous.enabled: false`, `authorization.mode: Webhook`, `readOnlyPort: 0` in the kubelet's config file, then restart it |
+
+Some failures are expected on a kubeadm cluster and are left alone, such as `1.1.12` (kubeadm creates no `etcd`
+user) and `1.2.5` (the kubelets' serving certificates are not signed by the cluster CA). Practise: exercise `cks-20`
+(control plane) and `cks-11` (kubelet).
 
 ## Falco: runtime detection
 

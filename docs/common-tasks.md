@@ -83,7 +83,7 @@ tools are worth knowing.
 | 1 | Reduce RBAC and stop mounting tokens | `cks-05` | 6 min |
 | 2 | Falco: find the offending Pod, change a rule's output | `./lab addon falco` | 8 min |
 | 2 | Scan images; produce an SBOM; remove the worst image | Trivy, `bom` | 6 min |
-| 2 | Fix findings from the CIS benchmark | kube-bench | 8 min |
+| 2 | Fix findings from the CIS benchmark | `cks-20`, `cks-11` (kubelet); walkthrough `cks 2` | 10 min |
 | 2 | Ingress with TLS; pod-to-pod encryption or mTLS | `cks-06`, `ckne-08`, `ckne-10` | 7 min |
 | 2 | Restrict registries with an admission policy | `cks-07` | 10 min |
 | 3 | seccomp or AppArmor profile; gVisor RuntimeClass | `cks-01` for seccomp | 7 min |

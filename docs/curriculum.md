@@ -74,10 +74,10 @@ several exams is worth doing for each of them.
 |---|---|---|
 | **Cluster setup (15%)** | Network policies | `walk ckad 10`, `walk kcsa 2`, `cks-02` |
 | | Admission plugins (NodeRestriction) | `walk kcsa 9`, `walk kcsa 10`, `cks-18` |
-| | CIS benchmark | `walk cks 2` (control plane, with a fix), `walk kcsa 11` (worker node) |
+| | CIS benchmark | `walk cks 2` (control plane, with a fix), `cks-20` (fix eight failures with kube-bench on the node: AlwaysAllow, profiling, etcd client certificates, kubeconfig permissions), `walk kcsa 11` (worker node) |
 | | Ingress with TLS | `walk cks 11`, `cks-06` |
 | | Protect node metadata | `walk kcsa 8`, `cks-08` |
-| | Verify platform binaries | `walk cks 3` |
+| | Verify platform binaries | `walk cks 3`, `cks-21` (delete the binaries that do not match the published checksums) |
 | **Cluster hardening (15%)** | RBAC and ServiceAccounts | `walk kcsa 3`, `walk cka 8`, `cka-01`, `cks-05`, `cks-13` (anonymous access), `cka-14` (users) |
 | | Restrict access to the API | `walk cks 1`. Try it on AKS: `TF_VAR_api_authorized_ip_ranges` |
 | | Upgrade Kubernetes | `walk cka 12` (a real upgrade with kubeadm), `cka-21`, `walk cka 3` (drain and the order of the steps) |

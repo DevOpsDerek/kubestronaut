@@ -2,6 +2,6 @@
 20|2|Minimize microservice vulnerabilities|cks-01 cks-04 ckad-05 ckne-08 cks-14
 20|1|Supply chain security|cks-07 cks-17 cks-19
 20|2|Monitoring, logging and runtime security|cks-03 cks-09 cks-15 cks-16
-15|2|Cluster setup|cks-02 cks-06 cks-08 cks-11 cks-18
+15|2|Cluster setup|cks-02 cks-06 cks-08 cks-11 cks-18 cks-20 cks-21
 15|2|Cluster hardening|cks-05 cka-01 cks-13 cka-14
 10|1|System hardening|cks-10 cks-12

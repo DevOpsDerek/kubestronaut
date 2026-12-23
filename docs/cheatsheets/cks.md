@@ -129,6 +129,7 @@ trivy sbom sbom.json
 kube-linter lint app.yaml
 kubesec scan app.yaml
 sha512sum kubelet                                    # compare with the published checksum
+echo "$(curl -sSL https://dl.k8s.io/release/v1.37.0/bin/linux/amd64/kubelet.sha512)  kubelet" | sha512sum --check   # two spaces
 cosign verify --key cosign.pub registry.example.com/app@sha256:...
 ```
 
@@ -139,6 +140,7 @@ nothing you do not need.
 
 ```bash
 kube-bench run --targets=master                      # prints each failure with its fix; also node, etcd
+kube-bench run --targets master,etcd --check 1.2.6,2.2   # only these checks, after a fix
 ss -tulpn                                            # what is listening?
 systemctl disable --now <service>
 stat -c '%a %U:%G' /etc/kubernetes/manifests/*.yaml  # 600 root:root
@@ -146,6 +148,10 @@ stat -c '%a %U:%G' /etc/kubernetes/manifests/*.yaml  # 600 root:root
 
 Kubelet, in `/var/lib/kubelet/config.yaml`: `authentication.anonymous.enabled: false`,
 `authorization.mode: Webhook`, `readOnlyPort: 0`. Then restart it.
+
+Control plane, in `/etc/kubernetes/manifests/`: `--authorization-mode=Node,RBAC` (never `AlwaysAllow`),
+`--profiling=false` on the API server, controller manager and scheduler, `--client-cert-auth=true` on etcd. The checks
+read the running processes, so wait for each component to restart before running kube-bench again. Practise: `cks-20`.
 
 ## Runtime
 
