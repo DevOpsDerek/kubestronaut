@@ -129,6 +129,7 @@ trivy sbom sbom.json
 kube-linter lint app.yaml
 kubesec scan app.yaml
 sha512sum kubelet                                    # compare with the published checksum
+echo "$(curl -sSL https://dl.k8s.io/release/v1.37.0/bin/linux/amd64/kubelet.sha512)  kubelet" | sha512sum --check   # two spaces
 cosign verify --key cosign.pub registry.example.com/app@sha256:...
 ```
 

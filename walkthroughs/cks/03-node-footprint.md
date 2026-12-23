@@ -146,6 +146,7 @@ Check yourself:
 3. Why does the checksum line need two spaces before the file name?
 4. How do you checksum the `kube-apiserver` binary when it runs in a container?
 
-Then practise: `./lab begin cks-15` (find a process) and `./lab begin cks-11` (kubelet hardening, local only).
+Then practise: `./lab begin cks-21` (verify binaries against the published checksums), `./lab begin cks-15` (find a
+process) and `./lab begin cks-11` (kubelet hardening); cks-21 and cks-11 are local only.
 
 Clean up: nothing to do; you removed the debug agent above.

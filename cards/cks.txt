@@ -104,3 +104,4 @@ kube-bench: etcd accepts clients without certificates|Set --client-cert-auth=tru
 kube-bench: profiling is on|Add --profiling=false to the API server, controller manager and scheduler manifests
 kube-bench: the administrative kubeconfigs are too open|chmod 600 /etc/kubernetes/admin.conf /etc/kubernetes/super-admin.conf
 Why a kube-bench check still fails right after you fix a manifest|It reads the running process's flags (ps -ef): wait for the kubelet to restart the component
+Check a downloaded kubelet against its release|Compare sha512sum kubelet with https://dl.k8s.io/release/vX.Y.Z/bin/linux/amd64/kubelet.sha512, or give sha512sum --check a line of that checksum, two spaces and the file name
