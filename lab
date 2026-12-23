@@ -1,6 +1,14 @@
 #!/usr/bin/env bash
 # Kubestronaut lab: one CLI for the clusters and the exercises. Run ./lab help.
 # shellcheck disable=SC2329 # commands are called by name, as "cmd_$cmd"
+# The scripts need Bash 4.4 or newer. macOS comes with 3.2, so use Homebrew's Bash when it is there.
+if ((BASH_VERSINFO[0] < 4 || (BASH_VERSINFO[0] == 4 && BASH_VERSINFO[1] < 4))); then
+  for newer in /opt/homebrew/bin/bash /usr/local/bin/bash; do
+    if [[ -x $newer ]] && "$newer" -c '((BASH_VERSINFO[0] >= 5 || BASH_VERSINFO[1] >= 4))'; then exec "$newer" "$0" "$@"; fi
+  done
+  echo "error: the lab needs Bash 4.4 or newer, and this is Bash $BASH_VERSION. On macOS: brew install bash" >&2
+  exit 1
+fi
 set -euo pipefail
 # shellcheck source=scripts/lib.sh
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/scripts/lib.sh"
@@ -18,6 +26,8 @@ source "$ROOT/scripts/mock.sh"
 source "$ROOT/scripts/quiz.sh"
 # shellcheck source=scripts/study.sh
 source "$ROOT/scripts/study.sh"
+# shellcheck source=scripts/doctor.sh
+source "$ROOT/scripts/doctor.sh"
 
 usage() {
   cat <<TXT
@@ -29,6 +39,7 @@ Clusters        (target is 'local' or 'aks'; leave it out to use the selected on
   ./lab plan               show what 'up aks' would create, without creating it
   ./lab connect            use an AKS cluster that GitHub Actions created
   ./lab status             show both targets
+  ./lab doctor             check this machine for what the lab needs, and how to fix what is missing
   ./lab use <target>       select a target
   ./lab shell              open a shell with kubectl pointed at the selected cluster
   ./lab node [name]        open a root shell on a local node (default: control plane)
@@ -259,7 +270,7 @@ main() {
   cmd=${1:-help}
   if (($#)); then shift; fi
   case "$cmd" in
-    up | down | plan | connect | stop | start | status | shell | node | addon | mock | kubeadm | router) "cmd_$cmd" "$@" ;;
+    up | down | plan | connect | stop | start | status | shell | node | addon | mock | kubeadm | router | doctor) "cmd_$cmd" "$@" ;;
     use) set_target "${1:-}"; echo "$TARGET" >"$STATE/target"; info "selected $TARGET" ;;
     begin | check | solution | reset | test) need kubectl; mock_guard "$cmd" "$@"; "ex_$cmd" "$@" ;;
     list | quiz | cards | walk) "ex_$cmd" "$@" ;;
