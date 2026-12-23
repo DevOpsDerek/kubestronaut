@@ -36,6 +36,7 @@ between them, delete the cluster when you finish, and recreate it with one comma
 ## Quick start
 
 ```bash
+./lab doctor            # check the prerequisites below, and how to fix what is missing
 ./lab up local          # create the cluster (about 3 minutes)
 ./lab list              # see the exercises
 ./lab begin cka-01      # set one up and read the task
@@ -76,14 +77,16 @@ More detail: [local/README.md](local/README.md) and [aks/README.md](aks/README.m
 
 | Tool | Needed for | Install on macOS |
 |---|---|---|
+| Bash 4.4 or newer | both | `brew install bash` (macOS comes with 3.2; the lab finds Homebrew's Bash by itself) |
 | Docker, with 8 GB of memory or more | local | [Docker Desktop](https://docs.docker.com/desktop/) |
 | kind 0.33 or newer | local | `brew install kind` |
 | kubectl, helm, jq | both | `brew install kubectl helm jq` |
 | Azure CLI | AKS | `brew install azure-cli` |
 | Terraform 1.5 or newer | AKS | `brew install hashicorp/tap/terraform` |
 
-`openssl` and `curl` are also used and come with macOS. On Linux, use your package manager; the scripts
-need only Bash.
+`openssl` and `curl` are also used and come with macOS. On Linux, use your package manager; current
+distributions have a new enough Bash. Then run `./lab doctor`, which checks all of this, Docker's memory and the
+ports the lab needs, and says how to fix anything missing.
 
 ## Everyday use
 
@@ -94,6 +97,7 @@ need only Bash.
 | `./lab stop [target]` | Pause it and keep its state |
 | `./lab start [target]` | Resume it |
 | `./lab status` | Show both targets, including whether AKS is costing money |
+| `./lab doctor` | Check the tools, Docker's memory and the ports the lab needs, and say how to fix what is missing |
 | `./lab use <target>` | Select which cluster the other commands act on |
 | `./lab plan` | Show what `up aks` would create, without creating it |
 | `./lab connect` | Use an AKS cluster that GitHub Actions created |
@@ -220,6 +224,12 @@ vulnerability reporting are switched on.
 If you fork this repo to study, the rules do not follow you: your fork is yours to use as you like.
 
 ## Troubleshooting
+
+**Start with `./lab doctor`.** It checks every prerequisite and says how to fix what is missing.
+
+**`the lab needs Bash 4.4 or newer`.** macOS comes with Bash 3.2. Install a newer one with `brew install bash`;
+the lab then finds it by itself. (Before this check existed, Bash 3.2 failed with `syntax error near unexpected
+token`.)
 
 **`the local cluster is not responding`, or TLS handshake timeouts.** Usually Docker is short of memory.
 Check with `docker stats`. Stop other kind clusters, or raise the limit in Docker Desktop under

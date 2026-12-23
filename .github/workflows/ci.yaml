@@ -39,6 +39,8 @@ jobs:
         run: |
           curl -fsSLo kind https://github.com/kubernetes-sigs/kind/releases/download/v0.33.0/kind-linux-amd64
           sudo install kind /usr/local/bin/kind
+      - name: Check the prerequisites
+        run: ./lab doctor
       - run: ./lab up local
       - run: ./lab test cka-01 cka-04 ckad-03 cks-02 ckne-03
       - name: Pods can resolve external names
