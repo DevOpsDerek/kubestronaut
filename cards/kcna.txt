@@ -112,3 +112,34 @@ How long events are kept|About an hour by default
 Drift|A live change that is not in Git; the next GitOps sync undoes it
 Show drift from a manifest|kubectl diff -f FILE (exit code 1 when there are differences)
 Roll back in GitOps|git revert the commit and let the agent sync
+What a CNCF project needs before it graduates|Committers from more than one organisation, documented governance, an independent security audit, the OpenSSF Best Practices badge
+eBPF-based CNI with L3 to L7 network policy (CNCF)|Cilium
+Layer 7 proxy under Istio and many gateways (CNCF)|Envoy
+Lightweight service mesh with its own Rust proxy (CNCF)|Linkerd
+Ingress and Gateway API controller that configures Envoy (CNCF)|Contour
+RPC framework over HTTP/2 with Protocol Buffers (CNCF)|gRPC
+Runs Ceph storage on Kubernetes with operators (CNCF)|Rook
+Distributed block storage for Kubernetes, with snapshots (CNCF)|Longhorn
+Scales MySQL horizontally by sharding (CNCF)|Vitess
+Distributed transactional key-value database (CNCF)|TiKV
+Operator that runs PostgreSQL on Kubernetes (CNCF)|CloudNativePG
+Manages cloud infrastructure as Kubernetes resources (CNCF)|Crossplane
+Runs virtual machines next to containers on Kubernetes (CNCF)|KubeVirt
+Builds container images from source without a Dockerfile (CNCF)|Buildpacks
+Sidecar APIs for microservices: service calls, state, pub/sub (CNCF)|Dapr
+Messaging with pub/sub, request/reply and JetStream streams (CNCF)|NATS
+Operator that runs Apache Kafka on Kubernetes (CNCF)|Strimzi
+A common format for describing events (CNCF specification)|CloudEvents
+Long-term storage and one query view over many Prometheus servers (CNCF)|Thanos (Cortex does the same job)
+Inject faults such as killed Pods and network delay (CNCF)|Chaos Mesh, or Litmus
+Developer portal with a software catalogue and templates (CNCF)|Backstage
+CI/CD pipelines as Kubernetes resources, each step a container (CNCF)|Tekton
+Website to find Helm charts, operators and policies|Artifact Hub
+Operator SDK and Operator Lifecycle Manager (CNCF)|Operator Framework
+Peer-to-peer distribution of images and files (CNCF)|Dragonfly
+Machine learning pipelines, training and serving on Kubernetes (CNCF)|Kubeflow
+Run applications across many Kubernetes clusters (CNCF)|Karmada
+Kubernetes for edge devices that lose their connection (CNCF)|KubeEdge (OpenYurt is similar)
+Batch scheduling for AI and big data, with gang scheduling (CNCF)|Volcano
+Measure and allocate what Kubernetes workloads cost (CNCF)|OpenCost
+Vendor-neutral feature flag API (CNCF)|OpenFeature

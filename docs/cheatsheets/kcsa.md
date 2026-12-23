@@ -83,6 +83,9 @@ Use `Metadata` for Secrets, or their contents end up in the log.
 | Admission policy | Refuses what does not comply | Kyverno, OPA Gatekeeper, ValidatingAdmissionPolicy |
 | Runtime detection | Notices suspicious behaviour | Falco, Tetragon |
 
+What each CNCF security project does, and the pairs that are easy to confuse:
+[CNCF projects](../cncf-projects.md#security-identity-and-policy).
+
 ## Frameworks
 
 | Name | What it is |

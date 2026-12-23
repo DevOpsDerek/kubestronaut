@@ -106,3 +106,13 @@ See what admission would change|kubectl create or run with --dry-run=server -o y
 etcd trusts which CA?|Its own etcd CA, not the cluster CA
 Each controller with its own narrow identity|--use-service-account-credentials=true on the controller manager
 Benchmark finding for a component you do not run|Not applicable: record an exception and the reason
+General-purpose policy engine with the Rego language (CNCF)|Open Policy Agent (OPA); Gatekeeper runs it as admission control
+Secure software updates that survive a stolen signing key (CNCF)|The Update Framework (TUF)
+Sign and verify OCI artifacts with the notation tool (CNCF)|Notary Project
+TUF, in-toto and Notary: what each protects|TUF the update channel, in-toto the build steps, Notary the artifact's signature
+Issue and renew TLS certificates as Kubernetes resources (CNCF)|cert-manager
+Single sign-on with OpenID Connect and SAML (CNCF)|Keycloak
+Relationship-based, fine-grained authorisation for applications (CNCF)|OpenFGA
+Containers in hardware trusted execution environments (CNCF)|Confidential Containers
+Rules engine that finds and fixes non-compliant cloud resources (CNCF)|Cloud Custodian
+Which foundation hosts Sigstore (cosign)?|The OpenSSF, not the CNCF

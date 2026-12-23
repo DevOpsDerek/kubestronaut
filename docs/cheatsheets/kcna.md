@@ -95,5 +95,6 @@ DNS name: `<service>.<namespace>.svc.cluster.local`
   short jobs push to a Pushgateway. Grafana draws dashboards, Alertmanager sends alerts.
 - **Events** are Kubernetes' own log about objects (`kubectl events`), kept for about an hour.
 - **SLI / SLO / SLA**: what is measured / the target / the contract with consequences.
-- **CNCF maturity**: sandbox → incubating → graduated.
+- **CNCF maturity**: sandbox → incubating → graduated. What each graduated and incubating project does:
+  [CNCF projects](../cncf-projects.md).
 - **OCI** defines the standard formats for images, runtimes and distribution.
