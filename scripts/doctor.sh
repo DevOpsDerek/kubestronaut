@@ -103,7 +103,11 @@ doc_aks_tools() {
 }
 
 doc_lab() {
-  printf '  target   %s\n' "${TARGET:-none} is selected: other commands act on it (change it with ./lab use <target>)"
+  if [[ -n ${TARGET:-} ]]; then
+    printf '  target   %s\n' "$TARGET is selected: other commands act on it (change it with ./lab use <target>)"
+  else
+    printf '  target   %s\n' "none is selected yet: ./lab up local (or aks) creates a cluster and selects it"
+  fi
   if ! command -v kind >/dev/null || ! docker info >/dev/null 2>&1; then return; fi
   if ! has_local; then printf '  next     %s\n' "there is no local cluster yet: ./lab up local"; return; fi
   local state
