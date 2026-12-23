@@ -17,6 +17,7 @@ KADM_WORKER=kubeadm-worker
 KADM_LABEL=io.kubestronaut.playground=kubeadm
 KADM_NET=kubestronaut-kubeadm
 KADM_POD_CIDR=10.244.0.0/16
+KADM_CNI=yes # no: kadm_init leaves the cluster without a Pod network, for exercise cka-23 to install one
 KADM_NODES=("$KADM_CP" "$KADM_WORKER")
 KADM_CP2=kubeadm-cp2
 KADM_CP3=kubeadm-cp3
@@ -204,16 +205,22 @@ YAML
   docker exec "$KADM_CP" kubeadm init --config /root/kubeadm-config.yaml >"$STATE/kubeadm-init.log" 2>&1 ||
     { tail -20 "$STATE/kubeadm-init.log"; die "kubeadm init failed; full output in $STATE/kubeadm-init.log"; }
   docker exec "$KADM_CP" sh -c 'mkdir -p /root/.kube && cp /etc/kubernetes/admin.conf /root/.kube/config'
-  kadm_kubectl apply -f /root/cni.yaml >/dev/null
-  kadm_kubectl wait --for=condition=Ready "node/$KADM_CP" --timeout=180s >/dev/null
+  if [[ $KADM_CNI == yes ]]; then
+    kadm_kubectl apply -f /root/cni.yaml >/dev/null
+    kadm_kubectl wait --for=condition=Ready "node/$KADM_CP" --timeout=180s >/dev/null
+  fi
 }
 
 kadm_join() {
   info "kubeadm join on $KADM_WORKER"
   docker exec "$KADM_WORKER" sh -c "$(docker exec "$KADM_CP" kubeadm token create --print-join-command)" \
     >"$STATE/kubeadm-join.log" 2>&1 || { tail -20 "$STATE/kubeadm-join.log"; die "kubeadm join failed"; }
-  kadm_kubectl wait --for=condition=Ready "node/$KADM_WORKER" --timeout=180s >/dev/null
-  kadm_kubectl -n kube-system rollout status deployment/coredns --timeout=180s >/dev/null
+  if [[ $KADM_CNI == yes ]]; then
+    kadm_kubectl wait --for=condition=Ready "node/$KADM_WORKER" --timeout=180s >/dev/null
+    kadm_kubectl -n kube-system rollout status deployment/coredns --timeout=180s >/dev/null
+  else # without a Pod network the node registers, but neither it nor CoreDNS can become ready
+    retry 60 kadm_kubectl get node "$KADM_WORKER" >/dev/null 2>&1
+  fi
 }
 
 kadm_status() {

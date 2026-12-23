@@ -191,8 +191,9 @@ Check yourself:
 5. Why must a cluster that may need more control plane nodes be created with `--control-plane-endpoint`?
 6. Why do highly available control planes have three or five nodes, rather than two or four?
 
-Then practise: `./lab begin cka-20` (join a node with kubeadm), walkthrough 12, which upgrades a kubeadm cluster, and
-walkthrough 13, which builds a highly available control plane.
+Then practise: `./lab begin cka-20` (join a node with kubeadm), `./lab begin cka-23` (install a Pod network on a new
+cluster), walkthrough 12, which upgrades a kubeadm cluster, and walkthrough 13, which builds a highly available
+control plane.
 
 Clean up:
 

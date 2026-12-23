@@ -95,8 +95,8 @@ If the packages are held, run `apt-mark unhold` first and `apt-mark hold` afterw
 -y` changes nothing: `E: Held packages were changed and -y was used without --allow-change-held-packages`.
 
 Practise both for real on the kubeadm practice nodes: `./lab walk cka 11` builds a cluster, `./lab walk cka 12`
-upgrades one, `./lab walk cka 13` builds a highly available control plane, and `./lab begin cka-20`, `cka-21` and
-`cka-22` grade a join, an upgrade and adding control plane nodes.
+upgrades one, `./lab walk cka 13` builds a highly available control plane, and `./lab begin cka-20`, `cka-21`,
+`cka-22` and `cka-23` grade a join, an upgrade, adding control plane nodes, and installing a Pod network.
 
 ## etcd backup and restore
 

@@ -12,7 +12,7 @@ between them, delete the cluster when you finish, and recreate it with one comma
 | [KCNA](https://www.cncf.io/certification/kcna/) | Multiple choice | 500-question quiz with timed exam mode, flashcards, 11 guided walkthroughs, study map |
 | [KCSA](https://www.cncf.io/certification/kcsa/) | Multiple choice | 500-question quiz with timed exam mode, flashcards, 11 guided walkthroughs, study map |
 | [CKAD](https://www.cncf.io/certification/ckad/) | Hands-on | 19 graded exercises, 12 guided walkthroughs, mock exam, 500-question quiz, flashcards, study map |
-| [CKA](https://www.cncf.io/certification/cka/) | Hands-on | 22 graded exercises, 13 guided walkthroughs, mock exam, 500-question quiz, flashcards, study map |
+| [CKA](https://www.cncf.io/certification/cka/) | Hands-on | 23 graded exercises, 13 guided walkthroughs, mock exam, 500-question quiz, flashcards, study map |
 | [CKS](https://www.cncf.io/certification/cks/) | Hands-on | 21 graded exercises, 11 guided walkthroughs, mock exam, 500-question quiz, flashcards, study map |
 | [CKNE](https://training.linuxfoundation.org/certification/certified-kubernetes-network-engineer-ckne/) | Hands-on | 22 graded exercises, 9 guided walkthroughs, mock exam, 500-question quiz, flashcards, study map |
 
@@ -62,7 +62,7 @@ and CKS test heavily.
 | | Local ([kind](https://kind.sigs.k8s.io/)) | AKS |
 |---|---|---|
 | Cost | Free | Roughly £0.18 an hour in London with the defaults ([details](aks/README.md#cost)) |
-| Exercises | All 84 | 61 |
+| Exercises | All 85 | 61 |
 | etcd, API server flags, static Pods, kubelet repair | Yes | No, Azure runs the control plane |
 | Build, join and upgrade a cluster with kubeadm, and make its control plane highly available | Yes, on the kubeadm practice nodes | No |
 | BGP with a router outside the cluster | Yes, with `./lab router` | No |

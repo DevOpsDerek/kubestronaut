@@ -7,8 +7,8 @@ kind runs kubeadm for you, so practise on the lab's **kubeadm practice nodes** i
 every command on this page yourself. `./lab kubeadm nodes` creates two empty ones, `./lab kubeadm cluster` creates
 them already built, one minor version behind, and `./lab kubeadm ha` creates three control plane nodes behind a load
 balancer. Walkthrough `./lab walk cka 11` builds a cluster, `./lab walk cka 12` upgrades one, and `./lab walk cka 13`
-builds a highly available control plane. Exercises `cka-20` (join a node), `cka-21` (upgrade the control plane) and
-`cka-22` (add control plane nodes) grade you.
+builds a highly available control plane. Exercises `cka-20` (join a node), `cka-21` (upgrade the control plane),
+`cka-22` (add control plane nodes) and `cka-23` (install a Pod network) grade you.
 
 ## Everyday commands
 
@@ -93,6 +93,10 @@ kubeadm reset                                 # undoes init or join on a node
 
 - `--pod-network-cidr` must match what the CNI expects (Flannel: `10.244.0.0/16`; Calico's default pool:
   `192.168.0.0/16`). Nodes stay `NotReady` and CoreDNS `Pending` until a CNI is installed.
+- On a cluster built with another Pod CIDR, change the CNI's configuration before you apply it: for Flannel, the
+  `Network` in the `net-conf.json` of its manifest's ConfigMap. Otherwise flanneld exits with `subnet
+  "10.244.0.0/16" specified in the flannel net config doesn't contain "10.32.1.0/24" PodCIDR`. The cluster's CIDR is
+  `podSubnet` in `kubectl -n kube-system get configmap kubeadm-config -o yaml`. Practise it in `cka-23`.
 - Without `--kubernetes-version`, kubeadm asks dl.k8s.io for the newest patch release of its own minor version, and
   pulls those images.
 - For more control plane nodes later, add `--control-plane-endpoint=<load balancer>:6443 --upload-certs` now. It

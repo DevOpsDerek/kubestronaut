@@ -21,7 +21,7 @@ several exams is worth doing for each of them.
 | | Manage the cluster lifecycle | `walk cka 12` (a real upgrade, 1.36 to 1.37, with apt and kubeadm), `cka-21` (upgrade the control plane), `walk cka 3` (drain, PodDisruptionBudgets), `walk cka 2` (etcd backup and restore), `cka-05`, `cka-16` (drain a node) |
 | | Highly available control plane | `walk cka 13` (three control plane nodes behind a load balancer, on `./lab kubeadm ha`: the control plane endpoint, `--upload-certs`, joining control plane nodes, etcd quorum and leader Leases, losing one node and then two), `cka-22` (join control plane nodes after the uploaded certificates expired), `walk cka 11` (stacked and external etcd) |
 | | Helm and Kustomize | `walk cka 9`, `cka-12`, `ckad-15`, `ckad-06`, [Kustomize guide](commands/kustomize.md) |
-| | CNI, CSI and CRI | `walk cka 10`, `walk cka 11` (install a CNI on a new cluster). Try it: `LOCAL_CNI=none ./lab up local`, then install a CNI |
+| | CNI, CSI and CRI | `walk cka 10`, `walk cka 11` (install a CNI on a new cluster), `cka-23` (install Flannel on a kubeadm cluster whose Pod CIDR is not Flannel's default) |
 | | CRDs and operators | `walk cka 10`, `cka-13`. Also try `./lab addon cert-manager`, then create an Issuer and a Certificate |
 | **Workloads and scheduling (15%)** | Rolling updates and rollbacks | `walk ckad 4`, `cka-11`, `ckad-03` |
 | | ConfigMaps and Secrets | `walk ckad 7`, `ckad-05` |
@@ -100,7 +100,7 @@ several exams is worth doing for each of them.
 
 | Domain | Competency | Practise |
 |---|---|---|
-| **Core infrastructure and CNI (15%)** | Install and configure CNI plugins | `walk cka 10`. Try it: `LOCAL_CNI=none ./lab up local`, then install Cilium by hand |
+| **Core infrastructure and CNI (15%)** | Install and configure CNI plugins | `walk cka 10`, `cka-23` (Flannel from its manifest, on the kubeadm practice nodes). Try it with Cilium: `LOCAL_CNI=none ./lab up local`, then install Cilium by hand |
 | | IPAM and Pod CIDRs | `walk ckne 6`, `ckne-20` (Cilium's Pod CIDR, MTU and tunnel device) |
 | | Linux tools for packets | `walk ckne 6`. Try it: `kubectl debug` with the `nicolaka/netshoot` image, then `tcpdump`, `ip route` |
 | | Pod connectivity | `walk ckne 6`, `ckne-05`, `ckne-09` |

@@ -105,6 +105,9 @@ List the kubeadm versions apt can install|apt-cache madison kubeadm
 apt: "Held packages were changed and -y was used without --allow-change-held-packages"|You forgot apt-mark unhold. Unhold, install the version, then apt-mark hold again
 kubeadm init flag that must match the CNI|--pod-network-cidr (Flannel expects 10.244.0.0/16, Calico's default pool is 192.168.0.0/16)
 A new cluster before any CNI is installed|Nodes NotReady, CoreDNS Pods Pending; a config in /etc/cni/net.d makes the kubelet report Ready
+Where a kubeadm cluster's Pod CIDR is recorded|podSubnet in kubectl -n kube-system get configmap kubeadm-config -o yaml (each node's share: spec.podCIDR)
+Flannel Pods crash: subnet 10.244.0.0/16 doesn't contain the node's PodCIDR|Set Network in net-conf.json, in the manifest's ConfigMap, to the cluster's Pod CIDR, then apply it again
+A node is Ready but Pods get no address|The CNI's config file exists but the plugin is not working: check the CNI's own Pods and their logs
 Where --discovery-token-ca-cert-hash comes from|sha256 of the cluster CA's public key in DER form: openssl x509 -pubkey on ca.crt, openssl pkey -pubin -outform der, sha256sum
 What a join token and the CA cert hash each prove|The token authenticates the new node to the API server; the hash lets the node verify the API server
 kubeadm init flags needed to add control plane nodes later|--control-plane-endpoint (a load balancer or DNS name in front of all of them) and --upload-certs
