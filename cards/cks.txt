@@ -99,3 +99,8 @@ Stop traffic hijacking with externalIPs|The DenyServiceExternalIPs admission plu
 Force a registry check on every Pod start|The AlwaysPullImages admission plugin (no reusing another tenant's cached private image)
 Encrypted Secret in etcd starts with|k8s:enc:aescbc:v1:KEYNAME: for aescbc (k8s:enc:kms:v2: for KMS); readable text means not encrypted
 seccomp profile actions|SCMP_ACT_ALLOW, SCMP_ACT_ERRNO (the call fails), SCMP_ACT_LOG, SCMP_ACT_KILL
+kube-bench: the API server authorises every request|Set --authorization-mode=Node,RBAC in /etc/kubernetes/manifests/kube-apiserver.yaml; never AlwaysAllow
+kube-bench: etcd accepts clients without certificates|Set --client-cert-auth=true in /etc/kubernetes/manifests/etcd.yaml
+kube-bench: profiling is on|Add --profiling=false to the API server, controller manager and scheduler manifests
+kube-bench: the administrative kubeconfigs are too open|chmod 600 /etc/kubernetes/admin.conf /etc/kubernetes/super-admin.conf
+Why a kube-bench check still fails right after you fix a manifest|It reads the running process's flags (ps -ef): wait for the kubelet to restart the component

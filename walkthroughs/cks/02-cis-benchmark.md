@@ -127,7 +127,8 @@ Check yourself:
 3. The scheduler did not come back after your edit. Where do you look first?
 4. Which part of a CIS benchmark can you not check on AKS, and why?
 
-Then practise: `./lab begin cks-11` (kubelet hardening) and `./lab begin cks-03` (audit logging), both local only.
+Then practise: `./lab begin cks-20` (fix eight control plane failures with kube-bench on the node), `./lab begin cks-11`
+(kubelet hardening) and `./lab begin cks-03` (audit logging), all local only.
 
 Clean up: put the original scheduler manifest back, so you can repeat this walkthrough (on a real cluster you would
 keep the fix).

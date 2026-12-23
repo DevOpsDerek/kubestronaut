@@ -74,7 +74,7 @@ several exams is worth doing for each of them.
 |---|---|---|
 | **Cluster setup (15%)** | Network policies | `walk ckad 10`, `walk kcsa 2`, `cks-02` |
 | | Admission plugins (NodeRestriction) | `walk kcsa 9`, `walk kcsa 10`, `cks-18` |
-| | CIS benchmark | `walk cks 2` (control plane, with a fix), `walk kcsa 11` (worker node) |
+| | CIS benchmark | `walk cks 2` (control plane, with a fix), `cks-20` (fix eight failures with kube-bench on the node: AlwaysAllow, profiling, etcd client certificates, kubeconfig permissions), `walk kcsa 11` (worker node) |
 | | Ingress with TLS | `walk cks 11`, `cks-06` |
 | | Protect node metadata | `walk kcsa 8`, `cks-08` |
 | | Verify platform binaries | `walk cks 3` |
