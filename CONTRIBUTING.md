@@ -42,7 +42,9 @@ out, add `<!-- test: allow "timed out waiting for the condition" -->` above the 
 CI runs a sample of walkthroughs and every one a pull request adds or changes. It also runs `./lab test` on every
 exercise a pull request touches, and on all of them when the change touches the exercise runner, the add-ons or the
 cluster setup. Every Monday, and whenever someone starts the workflow from the Actions tab, it tests every walkthrough
-and every exercise.
+and every exercise. The exercises run in five groups at once, one runner and cluster each: one per exam, plus one
+for the slow exercises on the kubeadm practice nodes. A new exam's folder needs a group of its own in `ci.yaml`;
+until it has one, the job fails and says so.
 
 ## Adding content
 
