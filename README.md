@@ -167,6 +167,8 @@ Details: [quiz/README.md](quiz/README.md), [cards/README.md](cards/README.md) an
 - [docs/common-tasks.md](docs/common-tasks.md) lists the kinds of task to expect in each exam, by priority, with
   target times.
 - [docs/cheatsheets/](docs/cheatsheets/README.md) has one revision sheet per exam.
+- [docs/cncf-projects.md](docs/cncf-projects.md) says what every graduated and incubating CNCF project does, for the
+  KCNA and KCSA questions about the ecosystem.
 - [docs/commands/](docs/commands/README.md) explains the commands you type in the exams: `kubectl`, `crictl`,
   `etcdctl`, `helm`, `kubeadm`, `openssl`, Linux and networking tools, and more.
 - [docs/resources.md](docs/resources.md) lists other free material, with notes on what to trust.
@@ -258,7 +260,7 @@ mock/               blueprints for the hands-on mock exams
 quiz/               multiple-choice questions, 500 per exam
 cards/              flashcards
 walkthroughs/       guided tours of concepts on the cluster
-docs/               study plan, common tasks, curriculum map, cheat sheets, command guides
+docs/               study plan, common tasks, curriculum map, cheat sheets, command guides, CNCF projects
 notes/              your notes and course tracker
 scripts/            the code behind ./lab, and the GitHub setup
 .github/            CI, the AKS workflow, Dependabot, templates and CODEOWNERS

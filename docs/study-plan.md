@@ -63,6 +63,7 @@ These are multiple choice, 90 minutes, with nothing to look up, so recall matter
 
 1. **Day 1: test yourself.** Run `./lab quiz kcna exam` before studying. The result lists your weakest domains first.
 2. **Study those domains** in your course and the [cheat sheet](cheatsheets/kcna.md). Skip the ones you already know.
+   For questions about the ecosystem, learn what each project in [CNCF projects](cncf-projects.md) is for.
 3. **Every day: `./lab today`.** About 20 minutes: a quiz that starts with what you got wrong and your weakest
    domains, ten flashcards, and the next [walkthrough](../walkthroughs/README.md) to try on the cluster.
 4. **See it for real.** The walkthroughs show each idea working on a cluster in a few commands, which makes the

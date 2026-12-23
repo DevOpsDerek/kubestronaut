@@ -131,7 +131,7 @@ Multiple choice. `./lab quiz kcna` covers all four domains; the walkthroughs and
 | **Kubernetes fundamentals (44%)**: core concepts, administration, scheduling, containerization | `walk kcna 1`, `2`, `3`, `5`, `6`, `8`, `9` | `cka-01`, `ckad-01`, `ckad-04` |
 | **Container orchestration (28%)**: networking, security, troubleshooting, storage | `walk kcna 4`, `6`, `8`, `9`, `10` | `cka-02`, `cka-03`, `cks-02` |
 | **Cloud native application delivery (16%)**: delivery, debugging | `walk kcna 3`, `11` | `ckad-03`, `ckad-06` |
-| **Cloud native architecture (12%)**: observability, ecosystem, community | `walk kcna 7`, `10`, `11` | `cka-08`, `./lab addon monitoring` |
+| **Cloud native architecture (12%)**: observability, ecosystem, community | `walk kcna 7`, `10`, `11`; [CNCF projects](cncf-projects.md) for the ecosystem | `cka-08`, `./lab addon monitoring` |
 
 ## KCSA
 
@@ -143,5 +143,5 @@ Multiple choice. `./lab quiz kcsa` covers all six domains.
 | **Cluster component security (22%)** | `walk kcsa 9`, `5`, `6` | `cka-05`, `cks-04`, `cks-18` |
 | **Security fundamentals (22%)** | `walk kcsa 1`, `2`, `3`, `4`, `10` | `cks-01`, `cks-02`, `cks-03`, `cks-05` |
 | **Threat model (16%)** | `walk kcsa 3`, `7`, `8`, `11` (STRIDE) | `cks-05`, `./lab addon falco` |
-| **Platform security (16%)** | `walk kcsa 7`, `9` (PKI), `10` (admission), `walk cks 7` (supply chain) | `cks-07`, `ckne-08`, `./lab addon trivy` |
+| **Platform security (16%)** | `walk kcsa 7`, `9` (PKI), `10` (admission), `walk cks 7` (supply chain); [security projects](cncf-projects.md#security-identity-and-policy) | `cks-07`, `ckne-08`, `./lab addon trivy` |
 | **Compliance and frameworks (10%)** | `walk kcsa 11`, `walk cks 2` | |
