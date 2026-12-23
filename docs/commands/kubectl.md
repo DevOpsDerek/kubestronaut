@@ -26,7 +26,7 @@ available in the exam, even when the docs site is slow.
 
 ## 1. Set up your shell
 
-The exam terminal already has `k` as an alias for `kubectl`, with completion. On your own machine:
+The exam terminal already has `k` as an alias for `kubectl`, with completion, and so does `./lab shell`. Elsewhere:
 
 ```bash
 alias k=kubectl

@@ -101,7 +101,7 @@ ports the lab needs, and says how to fix anything missing.
 | `./lab use <target>` | Select which cluster the other commands act on |
 | `./lab plan` | Show what `up aks` would create, without creating it |
 | `./lab connect` | Use an AKS cluster that GitHub Actions created |
-| `./lab shell` | A shell with `kubectl` and `helm` pointed at the lab |
+| `./lab shell` | A shell with `kubectl` and `helm` pointed at the lab. As in the exam, `k` is an alias for `kubectl`, with completion (zsh and bash) |
 | `./lab node [name]` | A root shell on a local node, like `ssh` in the exam |
 | `./lab addon <name>` | Install an optional component |
 | `./lab kubeadm <command>` | Bare nodes on which you build, join and upgrade a cluster with kubeadm yourself, with one control plane node or three behind a load balancer (local Docker; see `./lab kubeadm help`) |
