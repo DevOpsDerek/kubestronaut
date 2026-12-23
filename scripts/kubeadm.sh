@@ -1,6 +1,8 @@
 # shellcheck shell=bash
-# kubeadm practice nodes: two bare containers made from the pinned kind node images, on their own Docker network,
+# kubeadm practice nodes: bare containers made from the pinned kind node images, on their own Docker network,
 # separate from the lab cluster. kind normally runs kubeadm for you; on these nodes you run it yourself.
+# 'nodes' and 'cluster' make a control plane node and a worker. 'ha' makes three control plane nodes and a load
+# balancer in front of their API servers, for a highly available control plane (walkthrough cka 13).
 #
 # They differ from a real node in three ways, all set up here; walkthrough cka 11 explains the first two:
 # - Docker Desktop's VM has swap, which the kubelet refuses by default: /etc/default/kubelet allows it.
@@ -16,15 +18,22 @@ KADM_LABEL=io.kubestronaut.playground=kubeadm
 KADM_NET=kubestronaut-kubeadm
 KADM_POD_CIDR=10.244.0.0/16
 KADM_NODES=("$KADM_CP" "$KADM_WORKER")
+KADM_CP2=kubeadm-cp2
+KADM_CP3=kubeadm-cp3
+KADM_HA_NODES=("$KADM_CP" "$KADM_CP2" "$KADM_CP3")
+KADM_LB=kubeadm-lb
+KADM_ENDPOINT=$KADM_LB:6443
 
 kadm_usage() {
   cat <<TXT
 kubeadm practice (local Docker only; separate from the lab cluster, which keeps running)
   ./lab kubeadm nodes [minor]     two bare nodes, $KADM_CP and $KADM_WORKER: run kubeadm init and join yourself
   ./lab kubeadm cluster [minor]   the same nodes, already built with kubeadm (default $(kadm_prev_minor), to upgrade)
-  ./lab kubeadm status            show the nodes and their cluster
+  ./lab kubeadm ha [minor]        three bare control plane nodes, $KADM_CP, $KADM_CP2 and $KADM_CP3, behind a load
+                                  balancer, $KADM_ENDPOINT: build a highly available control plane yourself
+  ./lab kubeadm status            show the nodes, their cluster, and what the load balancer sees
   ./lab kubeadm down              delete them
-  Open a shell on one with: ./lab node $KADM_CP     Walkthroughs: ./lab walk cka 11, ./lab walk cka 12
+  Open a shell on one with: ./lab node $KADM_CP     Walkthroughs: ./lab walk cka 11, 12 and 13
 TXT
 }
 
@@ -91,24 +100,97 @@ NODE
   fi
 }
 
-kadm_nodes() { # minor
-  local minor=${1:-$K8S_MINOR} image
+kadm_nodes() { # minor [node...]: by default a control plane node and a worker
+  local minor=${1:-$K8S_MINOR} image n
+  if (($#)); then shift; fi
+  local nodes=("$@")
+  ((${#nodes[@]})) || nodes=("${KADM_NODES[@]}")
   need docker
   docker info >/dev/null 2>&1 || die "Docker is not running"
   image=$(kadm_image "$minor")
   if kadm_exists; then die "kubeadm practice nodes exist already. Delete them first: ./lab kubeadm down"; fi
   docker network inspect "$KADM_NET" >/dev/null 2>&1 || docker network create "$KADM_NET" >/dev/null
-  info "creating $KADM_CP and $KADM_WORKER (Kubernetes $minor)"
-  for n in "${KADM_NODES[@]}"; do kadm_node "$n" "$image" "$minor"; done
+  info "creating ${nodes[*]} (Kubernetes $minor)"
+  for n in "${nodes[@]}"; do kadm_node "$n" "$image" "$minor"; done
 }
 
-kadm_init() { # Build the cluster with kubeadm, as walkthrough cka 11 does by hand.
-  local version
+# The control plane endpoint: a TCP load balancer in front of the API servers on the three control plane nodes. It
+# sends each connection to an API server that answers /readyz, so clients and nodes keep working while one is down.
+kadm_lb() {
+  local dir
+  dir=$(mktemp -d)
+  cat >"$dir/haproxy.cfg" <<CFG
+# The control plane endpoint, $KADM_ENDPOINT, in front of the API servers on the three kubeadm practice nodes.
+global
+  log stdout format raw local0 info
+
+# Docker's DNS, so a node that comes back with a new address is found again.
+resolvers docker
+  nameserver docker 127.0.0.11:53
+  hold valid 2s
+
+defaults
+  log global
+  timeout connect 3s
+  timeout check 2s
+  timeout client 1h
+  timeout server 1h
+
+# TCP only: TLS passes straight through, so clients check the API server's own certificate.
+frontend kube-apiserver
+  bind :6443
+  mode tcp
+  option tcplog
+  default_backend control-plane
+
+# Connections go only to API servers that answer /readyz with 200. Two failed checks, two seconds apart, take one out;
+# that includes an API server whose etcd member has lost quorum.
+backend control-plane
+  mode tcp
+  balance roundrobin
+  option httpchk
+  http-check connect ssl
+  http-check send meth GET uri /readyz
+  http-check expect status 200
+  default-server check verify none inter 2s fall 2 rise 2 resolvers docker init-addr last,libc,none
+$(for n in "${KADM_HA_NODES[@]}"; do echo "  server $n $n:6443"; done)
+
+# What the load balancer thinks of each API server: ./lab kubeadm status
+frontend stats
+  mode http
+  bind :8404
+  stats enable
+  stats uri /stats
+  stats refresh 5s
+CFG
+  chmod 644 "$dir/haproxy.cfg" # HAProxy runs as its own user, not root
+  info "creating $KADM_LB, the load balancer at $KADM_ENDPOINT"
+  docker create --name "$KADM_LB" --hostname "$KADM_LB" --label "$KADM_LABEL" --net "$KADM_NET" \
+    --restart=on-failure:3 "$HAPROXY_IMAGE" >/dev/null
+  docker cp -q "$dir/haproxy.cfg" "$KADM_LB:/usr/local/etc/haproxy/haproxy.cfg"
+  rm -rf "$dir"
+  docker start "$KADM_LB" >/dev/null
+  retry 30 kadm_lb_servers >/dev/null || { docker logs "$KADM_LB" 2>&1 | tail -5; die "the load balancer did not start"; }
+}
+
+kadm_lb_servers() { # each API server behind the load balancer, and whether it gets connections: UP or DOWN
+  docker exec "$KADM_LB" wget -qO- 'http://127.0.0.1:8404/stats;csv' 2>/dev/null |
+    awk -F, '$1 == "control-plane" && $2 != "BACKEND" {print $2, $18}' | grep .
+}
+
+kadm_ha() { # minor
+  kadm_nodes "${1:-$K8S_MINOR}" "${KADM_HA_NODES[@]}"
+  kadm_lb
+}
+
+kadm_init() { # [endpoint]: build the cluster with kubeadm, as walkthrough cka 11 does by hand (13 with an endpoint)
+  local version endpoint=${1:-}
   version=$(docker exec "$KADM_CP" kubeadm version -o short)
   docker exec -i "$KADM_CP" sh -c 'cat >/root/kubeadm-config.yaml' <<YAML
 apiVersion: kubeadm.k8s.io/v1beta4
 kind: ClusterConfiguration
-kubernetesVersion: $version
+kubernetesVersion: $version${endpoint:+
+controlPlaneEndpoint: $endpoint}
 networking:
   podSubnet: $KADM_POD_CIDR
 ---
@@ -135,13 +217,22 @@ kadm_join() {
 }
 
 kadm_status() {
-  if ! kadm_exists; then echo "kubeadm practice nodes: none (create them with ./lab kubeadm nodes)"; return; fi
-  docker ps -a --filter "label=$KADM_LABEL" --format '{{.Names}}: {{.Status}} ({{.Image}})' | sed 's/@sha256:[0-9a-f]*//'
-  if docker exec "$KADM_CP" test -f /etc/kubernetes/admin.conf 2>/dev/null; then
-    kadm_kubectl get nodes 2>/dev/null || echo "the API server on $KADM_CP is not answering"
-  else
-    echo "no cluster yet: run kubeadm init on $KADM_CP (./lab node $KADM_CP)"
+  if ! kadm_exists; then echo "kubeadm practice nodes: none (create them with ./lab kubeadm nodes, or ./lab kubeadm ha)"; return; fi
+  docker ps -a --filter "label=$KADM_LABEL" --format '{{.Names}}: {{.Status}} ({{.Image}})' | sed 's/@sha256:[0-9a-f]*//' | LC_ALL=C sort -t: -k1,1
+  if docker inspect "$KADM_LB" >/dev/null 2>&1; then
+    echo "load balancer $KADM_ENDPOINT, and whether each API server gets connections:"
+    kadm_lb_servers | sed 's/^/  /' || echo "  (the load balancer is not answering)"
   fi
+  # Ask the first control plane node that is running (not stopped or paused) and has a cluster.
+  local n
+  for n in "${KADM_HA_NODES[@]}"; do
+    [[ $(docker inspect -f '{{.State.Status}}' "$n" 2>/dev/null) == running ]] || continue
+    docker exec "$n" test -f /etc/kubernetes/admin.conf || continue
+    docker exec "$n" kubectl --kubeconfig /etc/kubernetes/admin.conf --request-timeout=10s get nodes 2>/dev/null ||
+      echo "no API server is answering"
+    return
+  done
+  echo "no cluster yet: run kubeadm init on $KADM_CP (./lab node $KADM_CP)"
 }
 
 kadm_down() {
@@ -167,6 +258,11 @@ cmd_kubeadm() {
       kadm_join
       kadm_kubectl get nodes
       info "ready. Next: ./lab walk cka 12 to upgrade it, or ./lab node $KADM_CP"
+      ;;
+    ha)
+      kadm_ha "$@"
+      kadm_status
+      info "ready. Next: ./lab walk cka 13, or ./lab node $KADM_CP and kubeadm init --control-plane-endpoint $KADM_ENDPOINT"
       ;;
     status) kadm_status ;;
     down) kadm_down ;;

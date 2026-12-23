@@ -25,7 +25,7 @@ to share those, and using leaked ones can cost you your certifications.
 | 2 | Configure an autoscaler | `cka-08` | 5 min |
 | 2 | Install something with Helm, or a CNI from a manifest | `ckne-08`, walkthrough `cka 11`, `LOCAL_CNI=none` | 6 min |
 | 2 | Taints, tolerations, affinity; drain a node | `cka-09`; `kubectl drain` on the local cluster | 5 min |
-| 3 | Upgrade or join a node with kubeadm | `cka-21`, `cka-20`; walkthroughs `cka 12` and `cka 11` | 12 min |
+| 3 | Upgrade or join a node with kubeadm | `cka-21`, `cka-20`, `cka-22` (a control plane node); walkthroughs `cka 12`, `cka 11` and `cka 13` | 12 min |
 | 3 | Back up etcd | `cka-05` | 6 min |
 | 3 | Inspect CRDs; add a sidecar; set a PriorityClass | `ckad-01` | 5 min |
 

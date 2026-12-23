@@ -3,10 +3,12 @@
 `kubeadm` creates and upgrades clusters, and manages their certificates and join tokens. CKA tasks often ask you
 to upgrade a control plane or worker by one minor version, join a node, or renew certificates.
 
-kind runs kubeadm for you, so practise on the lab's **kubeadm practice nodes** instead: two bare nodes where you run
-every command on this page yourself. `./lab kubeadm nodes` creates them empty, and `./lab kubeadm cluster` creates
-them already built, one minor version behind. Walkthrough `./lab walk cka 11` builds a cluster, `./lab walk cka 12`
-upgrades one, and exercises `cka-20` (join a node) and `cka-21` (upgrade the control plane) grade you.
+kind runs kubeadm for you, so practise on the lab's **kubeadm practice nodes** instead: bare nodes where you run
+every command on this page yourself. `./lab kubeadm nodes` creates two empty ones, `./lab kubeadm cluster` creates
+them already built, one minor version behind, and `./lab kubeadm ha` creates three control plane nodes behind a load
+balancer. Walkthrough `./lab walk cka 11` builds a cluster, `./lab walk cka 12` upgrades one, and `./lab walk cka 13`
+builds a highly available control plane. Exercises `cka-20` (join a node), `cka-21` (upgrade the control plane) and
+`cka-22` (add control plane nodes) grade you.
 
 ## Everyday commands
 
@@ -93,9 +95,42 @@ kubeadm reset                                 # undoes init or join on a node
   `192.168.0.0/16`). Nodes stay `NotReady` and CoreDNS `Pending` until a CNI is installed.
 - Without `--kubernetes-version`, kubeadm asks dl.k8s.io for the newest patch release of its own minor version, and
   pulls those images.
-- For more control plane nodes later, add `--control-plane-endpoint=<load balancer>:6443 --upload-certs` now. It is
-  written into every certificate and kubeconfig. Others then join with `kubeadm join ... --control-plane
-  --certificate-key <key>`.
+- For more control plane nodes later, add `--control-plane-endpoint=<load balancer>:6443 --upload-certs` now. It
+  goes into the API server's certificate and the kubeconfigs that people and workers use. See the next section.
 
 Prerequisites on every node: a container runtime, swap off (or configured), `br_netfilter` loaded and
 `net.ipv4.ip_forward=1`.
+
+## A highly available control plane
+
+Three or five control plane nodes behind a load balancer, or a DNS name that covers all of them. With stacked etcd,
+the usual kind, each of them also runs an etcd member.
+
+```bash
+# The first node:
+kubeadm init --control-plane-endpoint=<load balancer>:6443 --upload-certs --pod-network-cidr=10.244.0.0/16
+# Each further control plane node, as root, one at a time: the first of the two join commands init printed.
+kubeadm join <load balancer>:6443 --token <token> --discovery-token-ca-cert-hash sha256:<hash> \
+    --control-plane --certificate-key <key>
+```
+
+| Command | What it does |
+|---|---|
+| `kubeadm init ... --upload-certs` | Stores the CAs (cluster, etcd, front proxy) and the ServiceAccount key pair in the Secret `kube-system/kubeadm-certs`, encrypted with the certificate key it prints. The Secret is deleted after two hours. |
+| `kubeadm init phase upload-certs --upload-certs` | Run on a control plane node: uploads them again and prints a new certificate key. Use it after the two hours, or when `init` ran without `--upload-certs`. |
+| `kubeadm token create --print-join-command --certificate-key <key>` | Prints the join command for a control plane node: a worker's command plus `--control-plane --certificate-key <key>`. |
+| `etcdctl member list -w table` | The etcd members, one per control plane node with stacked etcd. |
+| `etcdctl endpoint status --cluster -w table` | Which member leads (`IS LEADER`), and the raft term, which goes up at each election. |
+| `kubectl -n kube-system get lease` | A Lease per API server, and the `HOLDER` of `kube-controller-manager` and `kube-scheduler`: the one instance of each that acts. |
+
+- In a configuration file the endpoint is `controlPlaneEndpoint`, in the ClusterConfiguration. `--upload-certs` may
+  be given with `--config`.
+- kubeadm refuses to add a control plane node to a cluster built without an endpoint, and the endpoint is in the API
+  server's certificate, so set it at `init`.
+- `admin.conf` uses the endpoint. On a control plane node, the kubelet, controller manager and scheduler use that
+  node's own API server.
+- etcd needs a majority: three members survive the loss of one, five survive two. Without a majority, every API
+  server fails `/readyz`, so a load balancer that checks it stops using them. They fail `/livez` too, so the kubelet
+  restarts them.
+
+Practise on `./lab kubeadm ha`: walkthrough `./lab walk cka 13`, and exercise `cka-22`.

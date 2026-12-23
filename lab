@@ -44,7 +44,7 @@ Clusters        (target is 'local' or 'aks'; leave it out to use the selected on
   ./lab shell              open a shell with kubectl pointed at the selected cluster
   ./lab node [name]        open a root shell on a local node (default: control plane)
   ./lab addon <name>       install one of: $ADDONS
-  ./lab kubeadm <command>  bare nodes to build and upgrade a cluster with kubeadm yourself: nodes, cluster, status, down
+  ./lab kubeadm <command>  bare nodes to build and upgrade a cluster with kubeadm yourself: nodes, cluster, ha, status, down
   ./lab router <command>   an outside BGP router next to the local cluster: up, status, down, shell
 
 Exercises
@@ -253,7 +253,7 @@ cmd_shell() {
 
 cmd_node() {
   case "${1:-}" in
-    "$KADM_CP" | "$KADM_WORKER") ;; # kubeadm practice nodes run in Docker whichever target is selected
+    "$KADM_CP" | "$KADM_WORKER" | "$KADM_CP2" | "$KADM_CP3") ;; # kubeadm practice nodes run in Docker whichever target is selected
     *) [[ $TARGET == local ]] || die "node shells are only available on the local cluster. On AKS use: kubectl debug node/<name> -it --image=busybox" ;;
   esac
   docker exec -it "${1:-$CP_NODE}" bash

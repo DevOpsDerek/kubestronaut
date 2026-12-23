@@ -20,8 +20,8 @@ One folder per exam, one folder per exercise. Run them with `./lab`:
 
 Each exercise uses its own namespace, such as `ckne-05`, so several can be open at once. Those marked
 `disruptive` break or reconfigure shared parts of the cluster; do them one at a time, and `reset` before
-starting another. `cka-20` and `cka-21` are marked that way because they share the kubeadm practice nodes
-(`./lab kubeadm`), which each one replaces.
+starting another. `cka-20`, `cka-21` and `cka-22` are marked that way because they share the kubeadm
+practice nodes (`./lab kubeadm`), which each one replaces.
 
 ## Adding your own
 

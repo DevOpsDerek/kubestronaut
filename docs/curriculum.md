@@ -19,7 +19,7 @@ several exams is worth doing for each of them.
 | **Cluster architecture, installation and configuration (25%)** | RBAC and users | `walk cka 8`, `cka-01`, `cks-05`, `cka-14` (client certificates and kubeconfig) |
 | | Prepare infrastructure; create clusters with kubeadm | `walk cka 11` (on the kubeadm practice nodes: `./lab kubeadm nodes`), `cka-20` (join a node), `walk cka 1` (what kubeadm sets up on a node) |
 | | Manage the cluster lifecycle | `walk cka 12` (a real upgrade, 1.36 to 1.37, with apt and kubeadm), `cka-21` (upgrade the control plane), `walk cka 3` (drain, PodDisruptionBudgets), `walk cka 2` (etcd backup and restore), `cka-05`, `cka-16` (drain a node) |
-| | Highly available control plane | `walk cka 11` (the control plane endpoint, stacked and external etcd, quorum, leader election Leases). Building one needs a load balancer and three control plane nodes: **not covered** |
+| | Highly available control plane | `walk cka 13` (three control plane nodes behind a load balancer, on `./lab kubeadm ha`: the control plane endpoint, `--upload-certs`, joining control plane nodes, etcd quorum and leader Leases, losing one node and then two), `cka-22` (join control plane nodes after the uploaded certificates expired), `walk cka 11` (stacked and external etcd) |
 | | Helm and Kustomize | `walk cka 9`, `cka-12`, `ckad-15`, `ckad-06`, [Kustomize guide](commands/kustomize.md) |
 | | CNI, CSI and CRI | `walk cka 10`, `walk cka 11` (install a CNI on a new cluster). Try it: `LOCAL_CNI=none ./lab up local`, then install a CNI |
 | | CRDs and operators | `walk cka 10`, `cka-13`. Also try `./lab addon cert-manager`, then create an Issuer and a Certificate |

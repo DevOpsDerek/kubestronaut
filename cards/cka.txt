@@ -114,3 +114,10 @@ Undo kubeadm init or kubeadm join on a node|kubeadm reset
 Backups made by kubeadm upgrade apply|/etc/kubernetes/tmp: the old static Pod manifests and a copy of the etcd data
 Why highly available control planes have 3 or 5 nodes|etcd needs a majority: 3 survive one failure, 5 survive two, 4 is no better than 3
 Which controller manager or scheduler is active|The holder of its Lease in kube-system: kubectl -n kube-system get lease kube-scheduler
+Print the join command for a control plane node|kubeadm token create --print-join-command --certificate-key KEY, with KEY from kubeadm init phase upload-certs --upload-certs
+What kubeadm --upload-certs stores, and where|The cluster, etcd and front proxy CAs and the ServiceAccount key pair, encrypted with the certificate key, in Secret kube-system/kubeadm-certs, deleted after two hours
+Kubeconfigs on a kubeadm control plane node that use the control plane endpoint|admin.conf and super-admin.conf. The kubelet, controller manager and scheduler use their own node's API server
+Why join control plane nodes one at a time|Each join adds an etcd member, first as a learner, and etcd takes one new member at a time
+Find the etcd leader|etcdctl endpoint status --cluster -w table: the IS LEADER column (RAFT TERM goes up at each election)
+A running API server whose etcd has lost its majority|/readyz and /livez fail on the etcd check: a load balancer that checks /readyz stops using it, and the kubelet restarts it
+What a controller manager or scheduler does when it loses its Lease|It exits, so that two never act at once; the kubelet restarts it as a follower
