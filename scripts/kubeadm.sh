@@ -2,11 +2,13 @@
 # kubeadm practice nodes: two bare containers made from the pinned kind node images, on their own Docker network,
 # separate from the lab cluster. kind normally runs kubeadm for you; on these nodes you run it yourself.
 #
-# They differ from a real node in two ways, both set up here and explained in walkthrough cka 11:
+# They differ from a real node in three ways, all set up here; walkthrough cka 11 explains the first two:
 # - Docker Desktop's VM has swap, which the kubelet refuses by default: /etc/default/kubelet allows it.
 #   (A real node runs swapoff -a instead. In a container that would switch swap off for the whole VM.)
 # - kube-proxy cannot set the host-wide conntrack table size from inside a container. 'cluster' handles this in
 #   its kubeadm config; after a plain 'kubeadm init' you set conntrack.maxPerCore to 0 in kube-proxy's ConfigMap.
+# - kubeadm's preflight reads the kernel's build options. Docker Desktop's kernel publishes them in
+#   /proc/config.gz; a Linux host keeps them in /boot, which a container cannot see, so they are copied in.
 
 KADM_CP=kubeadm-cp
 KADM_WORKER=kubeadm-worker
@@ -49,6 +51,10 @@ kadm_node() { # name image minor
     --net "$KADM_NET" --restart=on-failure:1 --init=false --cgroupns=private --tty "$image" >/dev/null
   retry 90 kadm_booted "$name" || die "$name did not boot. See: docker logs $name"
   retry 60 docker exec "$name" crictl info >/dev/null 2>&1 || die "containerd did not start on $name"
+  local release; release=$(docker exec "$name" uname -r)
+  if [[ -r /boot/config-$release ]] && ! docker exec "$name" test -e /proc/config.gz; then
+    docker exec "$name" mkdir -p /boot && docker cp -q "/boot/config-$release" "$name:/boot/"
+  fi
   # The script goes onto the node first: run from stdin, a prompt from dpkg would read the rest of it as answers.
   docker exec -i "$name" sh -c 'cat >/tmp/prepare-node.sh' <<'NODE'
 set -uo pipefail

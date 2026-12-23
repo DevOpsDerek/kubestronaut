@@ -77,14 +77,15 @@ kubectl drain kubeadm-cp --ignore-daemonsets
 v=$(apt-cache madison kubelet | awk 'NR == 1 {print $3}')
 apt-mark unhold kubelet kubectl && apt-get install -y -q kubelet="$v" kubectl="$v" >/dev/null && apt-mark hold kubelet kubectl
 systemctl daemon-reload && systemctl restart kubelet
-kubectl uncordon kubeadm-cp
-for i in $(seq 30); do kubectl get node kubeadm-cp -o jsonpath='{.status.nodeInfo.kubeletVersion}' | grep -q v1.37 && break; sleep 2; done
+for i in $(seq 60); do kubectl get node kubeadm-cp -o jsonpath='{.status.nodeInfo.kubeletVersion}' 2>/dev/null | grep -q v1.37 && break; sleep 2; done
+for i in $(seq 30); do kubectl uncordon kubeadm-cp 2>/dev/null && break; sleep 2; done
 kubectl get nodes
 ```
 
-While the new kubelet restarts the control plane Pods, the API server refuses connections for a few seconds, which
-the loop above waits out. `daemon-reload` matters when the package changed the kubelet's systemd unit. It costs
-nothing, so always run it.
+The new kubelet restarts the control plane Pods, so the API server refuses connections for a few seconds. The first
+loop waits until the kubelet reports its new version, and the second retries `uncordon` until the API server takes
+it. By hand you would just run `kubectl uncordon` again. `daemon-reload` matters when the package changed the
+kubelet's systemd unit. It costs nothing, so always run it.
 
 **Upgrade the worker.** Drain it from wherever kubectl works, which here is the control plane node:
 
