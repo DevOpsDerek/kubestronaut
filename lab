@@ -41,7 +41,7 @@ Clusters        (target is 'local' or 'aks'; leave it out to use the selected on
   ./lab status             show both targets
   ./lab doctor             check this machine for what the lab needs, and how to fix what is missing
   ./lab use <target>       select a target
-  ./lab shell              open a shell with kubectl pointed at the selected cluster
+  ./lab shell              open a shell with kubectl, and the alias k, pointed at the selected cluster
   ./lab node [name]        open a root shell on a local node (default: control plane)
   ./lab addon <name>       install one of: $ADDONS
   ./lab kubeadm <command>  bare nodes to build and upgrade a cluster with kubeadm yourself: nodes, cluster, status, down
@@ -247,8 +247,34 @@ cmd_status() {
 
 cmd_shell() {
   require_cluster
-  info "kubectl now points at '$TARGET'. Type exit to leave."
-  exec "${SHELL:-bash}"
+  # As in the exam's terminal, k is an alias for kubectl, and both complete. Your own settings load first.
+  local rc="$STATE/shell" say="kubectl, and its alias k, now point at '$TARGET'. Type exit to leave."
+  mkdir -p "$rc"
+  case $(basename "${SHELL:-bash}") in
+    zsh)
+      echo '[[ -f ~/.zshenv ]] && source ~/.zshenv' >"$rc/.zshenv"
+      cat >"$rc/.zshrc" <<'RC'
+ZDOTDIR=$HOME
+[[ -f ~/.zshrc ]] && source ~/.zshrc
+(( $+functions[compdef] )) || { autoload -Uz compinit && compinit -u; }
+source <(kubectl completion zsh)
+alias k=kubectl
+RC
+      info "$say"
+      ZDOTDIR=$rc exec "$SHELL" -i ;;
+    bash)
+      cat >"$rc/bashrc" <<'RC'
+[[ -f ~/.bashrc ]] && source ~/.bashrc
+eval "$(kubectl completion bash)"
+alias k=kubectl
+complete -o default -F __start_kubectl k
+RC
+      info "$say"
+      exec "$SHELL" --rcfile "$rc/bashrc" -i ;;
+    *)
+      info "kubectl now points at '$TARGET'. Type exit to leave."
+      exec "$SHELL" ;;
+  esac
 }
 
 cmd_node() {
